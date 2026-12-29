@@ -92,7 +92,7 @@ def main():
         raise SystemExit("NH_API_KEY is empty. Add it in Settings > Secrets and variables > Actions.")
     days = int(sys.argv[1]) if len(sys.argv) > 1 else 14
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    fmt = "%Y-%m-%dT%H:%M:%S"  # the feed rejects a trailing Z
     start, end = (now - timedelta(days=1)).strftime(fmt), (now + timedelta(days=days)).strftime(fmt)
     pages = fetch_all(key, start, end)
     recs = [r for p in pages for r in records(p)]
