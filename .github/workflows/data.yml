@@ -1,0 +1,37 @@
+name: Download closures
+
+# Saves the closures list on the "data" branch. It does not publish any website.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/fetch.py, .github/workflows/data.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest && python -m pytest -q
+      - name: Download
+        env:
+          NH_API_KEY: ${{ secrets.NH_API_KEY }}
+        run: python src/fetch.py 14
+      - name: Save on the data branch
+        run: |
+          cd out
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Closures $(date -u +%FT%RZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
