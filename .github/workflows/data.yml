@@ -26,7 +26,9 @@ jobs:
       - name: Download
         env:
           NH_API_KEY: ${{ secrets.NH_API_KEY }}
-        run: python src/fetch.py 14 --probe
+        run: python src/fetch.py 14
+      - name: Official 7-day report
+        run: python src/official.py
       - name: Read the closures
         run: python src/parse.py
       - name: Build the site and check the route finder (nothing is published)

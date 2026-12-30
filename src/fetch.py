@@ -105,14 +105,6 @@ def main():
     meta = {"fetched": datetime.now(timezone.utc).strftime(fmt), "from": start, "to": end, "pages": len(pages), "records": len(recs)}
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(meta)
-    if "--probe" in sys.argv:  # what does the feed say about accidents and other sudden closures?
-        time.sleep(PAUSE)
-        try:
-            live = [r for p in fetch_all(key, start, end, kind="unplanned") for r in records(p)]
-            (OUT / "unplanned.json").write_text(json.dumps(live[:60], indent=1), encoding="utf-8")
-            print("unplanned records:", len(live))
-        except SystemExit as x:
-            print("unplanned not available:", x)
 
 
 if __name__ == "__main__":
