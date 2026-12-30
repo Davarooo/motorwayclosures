@@ -1,11 +1,7 @@
 // Route checker for planned closures. No network calls: a simplified graph of
-// England's main roads plus the closures saved from the National Highways feed.
+// England's main roads (geometry in geo.js) plus the closures in closures.js.
+// All times are minutes from 00:00 UK time on Feed.base.
 (function (root) {
-  const days = [4, 5, 6, 7, 8, 9, 10].map((d, i) => {
-    const w = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i];
-    return { d, short: w.slice(0, 3) + ' ' + d, long: w + ' ' + d + ' January' };
-  });
-
   // id: [name, lat, lon, 1 = can be picked as start or destination]
   const nodes = {
     lon_c: ['Central London', 51.51, -0.12, 1], lon_w: ['Heathrow', 51.480, -0.450, 1],
@@ -70,173 +66,116 @@
     }
   }
 
-  // road|direction (n s e w c a, b = both)|text|kind C carriageway, S slip, L link|lat|lon|nights|start|end
-  const raw = `A1(M)|s|Southbound J7 entry slip closed|S|51.884|-.205|8|21:00|05:00
-A1(M)|n|Northbound J8 exit slip closed|S|51.925|-.221|5 6|21:00|05:00
-A1|n|Northbound, Wyboston to Black Cat roundabout|C|52.195|-.299|8 9 10|21:00|05:00
-A1|n|Northbound Coddington exit slip closed|S|53.079|-.772|4 5 6|20:00|06:00
-A1|n|Northbound Kettering Road entry slip closed|S|52.638|-.490|7|21:00|05:00
-A2|w|Westbound Bridge entry slip closed|S|51.255|1.113|6|20:00|06:00
-A3|s|Southbound Milford entry and exit slips closed|S|51.180|-.651|6|23:00|06:00
-A3(M)|s|Southbound J3 entry slip closed|S|50.875|-1.013|7|21:00|06:00
-A11|n|Northbound, A1075 to Attleborough|C|52.445|.835|5 7 8|20:00|06:00
-A14|w|Westbound J55 entry slip closed|S|52.036|1.097|4 5|21:00|05:00
-A19|n|Northbound Norton exit slip closed|S|54.595|-1.303|6|20:00|06:00
-A19|s|Southbound Norton entry slip closed|S|54.597|-1.303|4 7|20:00|06:00
-A19|n|Northbound Holystone entry and Killingworth exit slips closed|S|55.035|-1.535|8|20:00|06:00
-A21|s|Southbound, Morleys roundabout to Vauxhall|C|51.215|.232|7|20:00|06:00
-A27|e|Eastbound, Langstone to Warblington|C|50.847|-.978|6|21:00|06:00
-A27|e|Eastbound Harts Farm Way entry slip closed|S|50.847|-1.005|5 6|21:00|06:00
-A30|e|Eastbound, Sourton to Tongue End|C|50.716|-4.045|6 8|20:00|06:00
-A31|b|Both directions, Merley to Lake Gates|C|50.791|-2.005|6|21:00|06:00
-A31|b|Both directions, Roundhouse to Bere Regis|C|50.780|-2.120|8|21:00|06:00
-A36|b|Both directions, Alderbury to West Wellow|C|51.000|-1.661|5|21:00|06:00
-A46|b|Both directions at Binley, between the slips|C|52.396|-1.432|7|20:00|06:00
-A47|b|Both directions, Acle to Vauxhall roundabout|C|52.625|1.640|6|20:00|06:00
-A50|w|Westbound Derby services entry slip closed|S|52.867|-1.369|4 6|20:00|06:00
-A64|w|Westbound Bilbrough Top exit slip closed|S|53.908|-1.185|4 6 7|20:00|06:00
-A64|w|Westbound Askham Bar entry slip closed|S|53.926|-1.118|6 7|20:00|06:00
-A64|w|Westbound Copmanthorpe exit slip closed|S|53.920|-1.153|5 8|20:00|06:00
-A66|w|Westbound Boathouse entry slip closed|S|54.553|-1.316|4 5 6 8|20:00|06:00
-A66|w|Westbound Yarm Road slips closed|S|54.547|-1.333|5 6 7 8|20:00|06:00
-A259|b|Both directions, Brenzett to East Guldeford|C|51.002|.848|5 6|20:00|06:00
-A259|e|Eastbound, London Road to Dorset Road|C|50.846|.468|7|20:00|06:00
-A282|n|Northbound Dartford Crossing, west tunnel only|S|51.453|.242|5 6 9|22:00|05:30
-A303|e|Eastbound to M3 northbound link closed|L|51.200|-1.204|4 9 10|21:00|06:00
-A303|e|Eastbound Deptford exit slip closed|S|51.143|-1.989|7|21:00|06:00
-A421|w|Westbound Elstow exit slip closed|S|52.109|-.470|9|20:00|06:00
-A500|n|Northbound Queensway roundabout, between the slips|C|52.993|-2.182|7 8|20:00|06:00
-A500|n|Northbound Hanford entry slip closed|S|52.982|-2.199|5 6 7 8|20:00|06:00
-M1|s|Southbound, J26 to J25|C|52.930|-1.290|9 10|20:00|06:00
-M1|n|Northbound, J29 to J29a|C|53.205|-1.323|7|22:00|06:00
-M1|n|Northbound J12 Toddington exit slip closed|S|51.958|-.517|6|21:00|05:00
-M1|s|Southbound J26 exit slip closed|S|52.994|-1.232|7|20:00|06:00
-M1|s|Southbound J27 entry slip closed|S|53.063|-1.267|7|20:00|06:00
-M1|s|Southbound J15a exit slip closed|S|52.211|-.944|6|21:00|06:00
-M4|e|Eastbound, J17 to J16|C|51.549|-1.939|9 10|21:00|06:00
-M4|e|Eastbound, J14 to J13|C|51.451|-1.392|7 8|21:00|06:00
-M4|e|Eastbound J19 exit slip closed|S|51.517|-2.521|7 8|21:00|06:00
-M5|n|Northbound J12 exit slip closed|S|51.797|-2.291|7|21:00|06:00
-M5|s|Southbound J8 exit slip, lane closed|S|52.053|-2.138|5 7|21:00|06:00
-M6|s|Southbound, J6 to J5|C|52.508|-1.840|5 6|21:00|06:00
-M6|s|Southbound, J7 to J6|C|52.527|-1.892|10|22:00|05:00
-M6|s|Southbound J6 slips closed|S|52.512|-1.866|4 5|21:00|06:00
-M6|n|Northbound J11 exit slip closed|S|52.656|-2.063|6|21:00|05:00
-M6|n|Northbound J11 entry slip closed|S|52.659|-2.066|7 8|21:00|05:00
-M6|s|Southbound J12 entry slip closed|S|52.689|-2.102|8|22:00|05:00
-M6|s|Southbound J17 entry slip and J16 exit slip closed|S|53.120|-2.340|4|22:00|06:00
-M6|n|Northbound J17 exit slip closed|S|53.153|-2.347|10|21:00|06:00
-M6|s|Southbound to M56 eastbound link closed|L|53.356|-2.504|10|21:00|05:00
-M6|n|Northbound J22 exit slip closed|S|53.438|-2.580|7|22:30|06:00
-M6|n|Northbound J26 entry slip closed|S|53.535|-2.700|10|21:00|05:00
-M25|c|Clockwise, J2 to J3|C|51.415|.214|9|22:00|05:30
-M25|c|Clockwise, J12 to J13|C|51.441|-.532|7|22:00|05:30
-M25|c|Clockwise, J23 to J25, carriageway and slips|C|51.687|-.160|4 5 6|22:00|05:30
-M25|c|Clockwise, J23 to J25, carriageway and slips|C|51.687|-.160|8|23:00|06:00
-M25|a|Anticlockwise, J16 to J15|C|51.520|-.505|4 5 6|22:00|05:30
-M25|a|Anticlockwise, J29 to J28|C|51.590|.270|4 7|22:00|05:30
-M25|a|Anticlockwise, J29 to J28|C|51.590|.270|8|23:00|05:30
-M25|c|Clockwise J26 entry slip closed|S|51.679|.029|7|22:00|05:30
-M25|c|Clockwise J9 entry slip closed|S|51.304|-.322|8|22:00|05:30
-M27|w|Westbound J10 exit slip closed|S|50.867|-1.182|5|21:00|06:00
-M32|n|Northbound, J3 to J2|C|51.475|-2.561|4|21:00|06:00
-M32|n|Northbound J1 exit slip closed|S|51.501|-2.530|6|21:00|06:00
-M40|s|J1a to M25 J16 link closed|L|51.565|-.555|7|22:00|05:30
-M40|s|J1a to M25 J16 link closed|L|51.565|-.555|8|23:00|06:00
-M42|s|Southbound, J9 to J7a|C|52.519|-1.726|8|20:00|06:00
-M45|e|Eastbound, Thurlaston to M1 J17|C|52.334|-1.298|4 5|20:00|06:00
-M56|e|Eastbound, J7 to J6|C|53.375|-2.350|8|22:00|06:00
-M56|e|Eastbound to A34 northbound link closed|L|53.399|-2.236|5 9 10|21:00|06:00
-M56|e|Eastbound J2 entry slip closed|S|53.397|-2.256|9 10|21:00|06:00
-M57|n|Northbound J4 exit slip closed|S|53.459|-2.874|7|21:00|05:00
-M60|c|Clockwise, J15 to J17|C|53.538|-2.300|10|23:00|06:00
-M60|a|Anticlockwise at J11, between the slips|C|53.480|-2.370|9|21:00|06:00
-M61|s|Southbound to M60 clockwise link closed|L|53.527|-2.362|9 10|23:00|06:00
-M62|e|Eastbound J20 exit slip closed|S|53.586|-2.166|4 5|21:00|06:00
-M62|w|Westbound J30 entry slip closed|S|53.728|-1.459|7|20:00|06:00
-M62|w|Westbound J32 exit slip closed|S|53.709|-1.325|7|20:00|06:00
-M62|w|Westbound J37 entry slip closed|S|53.734|-.866|6 7|20:00|06:00
-M65|e|Eastbound J3 exit slip closed|S|53.716|-2.569|4|21:00|05:00
-M602|w|Westbound J2 entry slip closed|S|53.486|-2.331|9|23:59|06:00`;
-  const min = s => +s.slice(0, 2) * 60 + +s.slice(3);
-  const closures = raw.split('\n').map((l, i) => {
-    const [r, d, t, k, la, lo, n, s, e] = l.split('|');
-    return { id: i, r, d, t, k, la: +la, lo: +lo, n: n.split(' ').map(Number), s, e, from: min(s), to: min(e) + 1440 };
-  });
-  // The Wyboston works run straight through from Friday night to Monday morning.
-  const allDay = c => c.r === 'A1' && c.k === 'C';
-
-  // Attach each closure to the stretch of the same road it sits on. The M60 and
-  // M62 share the carriageway north of Manchester, so either name may match.
-  const alias = { M60: ['M60', 'M62'], 'A3(M)': ['A3'], A259: [], A500: [], M57: [], A282: ['A282'] };
-  for (const c of closures) {
-    let best = null;
-    for (const e of edges) {
-      if (!(alias[c.r] || [c.r]).includes(e.road)) continue;
-      const A = nodes[e.a], B = nodes[e.b], f = Math.cos(c.la * rad);
-      const bx = (B[2] - A[2]) * f, by = B[1] - A[1], px = (c.lo - A[2]) * f, py = c.la - A[1];
-      const u = Math.max(0, Math.min(1, (px * bx + py * by) / (bx * bx + by * by)));
-      const off = Math.hypot(px - u * bx, py - u * by) * 111.2;
-      if (off < 14 && (!best || off < best.off)) best = { e, u, off };
+  // --- geometry: the drawn line of each road, so distances follow the road
+  const Geo = root.Geo, Feed = root.Feed;
+  const XY = (la, lo) => [(lo + 6.6) * 600, (56 - la) * 1000], LL = p => [56 - p[1] / 1000, p[0] / 600 - 6.6];
+  const gap = (p, q) => { const a = LL(p), b = LL(q); return dist(a[0], a[1], b[0], b[1]); };
+  for (const e of edges) {
+    let x = 0, y = 0; e.pts = Geo.edges[e.i].match(/[Ml]-?\d+ -?\d+/g).map((s, i) => { const [a, b] = s.slice(1).split(' ').map(Number); if (i) { x += a; y += b } else { x = a; y = b } return [x, y]; });
+    e.cum = [0]; for (let i = 1; i < e.pts.length; i++) e.cum.push(e.cum[i - 1] + gap(e.pts[i - 1], e.pts[i]));
+    e.len = e.cum[e.cum.length - 1] || 1;
+  }
+  function project(e, p) { // nearest point of a road: how far off it is, and how far along (0 to 1)
+    let best = { off: 1e9 };
+    const kx = 111.2 * Math.cos(LL(p)[0] * rad) / 600, ky = .1112;
+    for (let i = 1; i < e.pts.length; i++) {
+      const a = e.pts[i - 1], b = e.pts[i], bx = (b[0] - a[0]) * kx, by = (b[1] - a[1]) * ky, px = (p[0] - a[0]) * kx, py = (p[1] - a[1]) * ky;
+      const v = Math.max(0, Math.min(1, (px * bx + py * by) / (bx * bx + by * by || 1))), off = Math.hypot(px - v * bx, py - v * by);
+      if (off < best.off) best = { off, u: (e.cum[i - 1] + v * (e.cum[i] - e.cum[i - 1])) / e.len, at: [a[0] + v * (b[0] - a[0]), a[1] + v * (b[1] - a[1])] };
     }
-    c.on = best;
+    return best;
+  }
+  function slice(e, u0, u1) { // the piece of a road between two points, for drawing
+    const [a, b] = [Math.min(u0, u1) * e.len, Math.max(u0, u1) * e.len], out = [];
+    const at = d => { let i = 1; while (i < e.cum.length - 1 && e.cum[i] < d) i++; const v = (d - e.cum[i - 1]) / (e.cum[i] - e.cum[i - 1] || 1); return [0, 1].map(k => e.pts[i - 1][k] + v * (e.pts[i][k] - e.pts[i - 1][k])); };
+    out.push(at(a)); e.cum.forEach((c, i) => { if (c > a && c < b) out.push(e.pts[i]); }); out.push(at(b)); return u0 > u1 ? out.reverse() : out;
+  }
+
+  // --- closures, each tied to the stretch of road it sits on
+  const alias = { M60: ['M60', 'M62'], 'A3(M)': ['A3'], A1: ['A1', 'A1(M)'], 'A1(M)': ['A1(M)', 'A1'], A63: ['M62'], A180: ['M180'], A48: [], M48: [] };
+  const closures = Feed.rows.map(([r, d, k, t, near, la, lo, s, e, ends, to, off], id) => ({ id, r, d: d || 'b', k, t, near, la, lo, s, e, to, off, ends: [[ends[0], ends[1]], [ends[2], ends[3]]] }));
+  for (const c of closures) {
+    const own = edges.filter(e => (alias[c.r] || [c.r]).includes(e.road)); c.on = [];
+    for (const [la, lo] of [[c.la, c.lo], ...c.ends]) {
+      let b = null; for (const e of own) { const q = project(e, XY(la, lo)); if (q.off < 9 && (!b || q.off < b.off)) b = { e, ...q }; }
+      if (!b) continue;
+      const z = c.on.find(o => o.e === b.e); if (z) { z.u0 = Math.min(z.u0, b.u); z.u1 = Math.max(z.u1, b.u); } else c.on.push({ e: b.e, u0: b.u, u1: b.u, at: b.at });
+    }
+    if (c.r === 'M60' && c.on.some(o => o.e.road === 'M60')) c.on = c.on.filter(o => o.e.road === 'M60'); // the M62 only stands in for the shared stretch
+    c.xy = c.on.length ? c.on[0].at : XY(c.la, c.lo);
   }
   const letter = { northbound: 'n', southbound: 's', eastbound: 'e', westbound: 'w', clockwise: 'c', anticlockwise: 'a' };
-  function sameWay(c, e, dir) {
-    if (c.d === 'b' || c.d === letter[dir]) return true;
-    if (c.r === 'M60' && e.road === 'M62') return (c.d === 'c') === (dir === 'eastbound'); // northern side of the ring
-    return false;
-  }
-  function active(c, night, t) { // t = minutes from 00:00 on the chosen night's date
-    return [night - 1, night].some(n => { if (!c.n.includes(n)) return false; const o = (n - night) * 1440; return allDay(c) && c.n.includes(n + 1) ? t >= c.from + o && t <= c.from + o + 1440 : t >= c.from + o - 15 && t <= c.to + o + 10; });
-  }
+  const sameWay = (c, e, dir) => c.d === 'b' || c.d === letter[dir] || (c.r === 'M60' && e.road === 'M62' && (c.d === 'c') === (dir === 'eastbound'));
+  const shutAt = (c, t) => !c.off && t >= c.s - 15 && t <= c.e + 10;
 
+  // --- places: a town, a postcode or where you are, joined to the nearest main roads
+  function join(p) {
+    if (p.node) return p; if (p.acc) return p;
+    const q = XY(p.la, p.lo), all = edges.map(e => ({ e, ...project(e, q) })).sort((a, b) => a.off - b.off);
+    p.acc = all.filter(x => x.off < all[0].off * 1.8 + 4).slice(0, 7).map(x => ({ ...x, min: x.off * 1.3 / 45 * 60 })); p.far = all[0].off; return p;
+  }
+  // A step is one road, one way, from fraction a to fraction b of its length.
+  const step = (e, a, b) => ({ e, a, b, dir: b > a ? e.fwd : e.back, km: e.km * Math.abs(b - a), min: e.min * Math.abs(b - a) });
+  const lo = s => Math.min(s.a, s.b), hi = s => Math.max(s.a, s.b);
   function route(from, to, banned) {
-    const best = { [from]: 0 }, prev = {}, done = new Set();
+    const shut = s => (banned || []).some(b => b.e === s.e && b.dir === s.dir && b.u1 >= lo(s) - .004 && b.u0 <= hi(s) + .004);
+    const S = from.node || '<', T = to.node || '>', best = { [S]: 0 }, prev = {}, done = new Set();
+    const out = u => {
+      const o = (adj[u] || []).map(([e, v]) => [step(e, v === e.b ? 0 : 1, v === e.b ? 1 : 0), v, 0]);
+      if (u === '<') for (const x of from.acc) {
+        o.push([step(x.e, x.u, 1), x.e.b, x.min], [step(x.e, x.u, 0), x.e.a, x.min]);
+        for (const y of to.acc || []) if (y.e === x.e) o.push([step(x.e, x.u, y.u), '>', x.min + y.min]);
+      }
+      if (to.acc && u !== '<') for (const y of to.acc) { if (y.e.a === u) o.push([step(y.e, 0, y.u), '>', y.min]); if (y.e.b === u) o.push([step(y.e, 1, y.u), '>', y.min]); }
+      return o;
+    };
     for (;;) {
       let u = null; for (const k in best) if (!done.has(k) && (u === null || best[k] < best[u])) u = k;
-      if (u === null) return null; if (u === to) break; done.add(u);
-      for (const [e, v, dir] of adj[u] || []) {
-        if (banned && banned.has(e.i + dir)) continue;
-        const w = best[u] + e.min + (prev[u] && prev[u].e.road !== e.road ? 2 : 0);
-        if (!(v in best) || w < best[v]) { best[v] = w; prev[v] = { u, e, dir }; }
+      if (u === null) return null; if (u === T) break; done.add(u);
+      for (const [s, v, local] of out(u)) {
+        if (done.has(v) || shut(s)) continue;
+        const w = best[u] + s.min + local + (prev[u] && prev[u].s.e.road !== s.e.road ? 2 : 0);
+        if (!(v in best) || w < best[v]) { best[v] = w; prev[v] = { u, s, local, v }; }
       }
     }
-    const steps = []; for (let v = to; v !== from; v = prev[v].u) steps.unshift({ ...prev[v], v });
+    const steps = []; for (let v = T; v !== S; v = prev[v].u) { const p = prev[v]; steps.unshift({ ...p.s, u: p.u, v, before: p.u === '<' && from.acc ? from.acc.find(x => x.e === p.s.e).min : 0, local: p.local }); }
     return steps;
   }
   function describe(steps, t0) {
     const legs = []; let t = t0;
     for (const s of steps) {
-      s.at = t; t += s.e.min; let l = legs[legs.length - 1];
-      if (!l || l.road !== s.e.road) legs.push(l = { road: s.e.road, dir: s.dir, from: s.u, at: s.at, km: 0, es: [] });
-      l.es.push(s.e); l.km += s.e.km; l.to = s.v;
+      s.at = t + s.before; t += s.min + s.local; let l = legs[legs.length - 1];
+      if (!l || l.road !== s.e.road) legs.push(l = { road: s.e.road, dir: s.dir, km: 0, es: [] });
+      l.es.push(s); l.km += s.km; l.to = s.v;
     }
-    return { legs, min: t - t0 };
+    return { legs, steps, min: t - t0 };
   }
-  // A closed link road only blocks you if your route turns onto that next road.
-  const linkTo = { A303: ['M3'], M40: ['M25'], M56: ['A34'], M6: ['M56'], M61: ['M60', 'M62'] };
-  function hitsOn(steps, night) {
+  function hitsOn(steps) {
     const out = [];
-    for (const [k, s] of steps.entries()) for (const c of closures) {
-      if (!c.on || c.on.e !== s.e || !sameWay(c, s.e, s.dir)) continue;
-      const u = s.u === s.e.a ? c.on.u : 1 - c.on.u, at = s.at + s.e.min * u;
-      const next = steps[k + 1], turns = c.k === 'L' && next && linkTo[c.r].includes(next.e.road);
-      if (c.k === 'L' && !turns) continue;
-      if (active(c, night, at)) out.push({ c, at, i: s.e.i, dir: s.dir, block: c.k === 'C' || turns });
-    }
+    steps.forEach((s, k) => {
+      for (const c of closures) for (const o of c.on) {
+        if (o.e !== s.e || o.u1 < lo(s) - .004 || o.u0 > hi(s) + .004 || !sameWay(c, s.e, s.dir)) continue;
+        const nx = steps[k + 1], turns = c.k === 'L' && nx && c.to.length && nx.e.road === c.to[0] && (!c.to[1] || c.to[1].includes(letter[nx.dir]));
+        if (c.k === 'L' && !turns || c.k === 'S' && k && k < steps.length - 1) continue; // slips only matter where you join or leave
+        const near = s.b > s.a ? Math.max(o.u0, s.a) : Math.min(o.u1, s.a), at = s.at + (Math.abs(s.b - s.a) ? s.min * Math.abs(near - s.a) / Math.abs(s.b - s.a) : 0);
+        if (shutAt(c, at) && !out.some(h => h.c.r === c.r && h.c.t === c.t)) out.push({ c, at, e: s.e, dir: s.dir, u0: o.u0, u1: o.u1, block: c.k === 'C' || !!turns, s });
+      }
+    });
     return out.sort((a, b) => a.at - b.at);
   }
-  function check(from, to, night, t0) {
-    const steps = route(from, to), main = describe(steps, t0), hits = hitsOn(steps, night);
-    const banned = new Set(); let alt = null, bad = hits.filter(h => h.block);
+  function check(from, to, t0) {
+    join(from); join(to);
+    const steps = route(from, to), main = describe(steps, t0), hits = hitsOn(steps), banned = [];
+    let alt = null, bad = hits.filter(h => h.block);
     for (let n = 0; bad.length && n < 25; n++) { // keep rerouting until the way round is itself clear
-      bad.forEach(h => banned.add(h.i + h.dir));
+      for (const h of bad) banned.push(h.c.k === 'L' ? { e: h.e, dir: h.dir, u0: h.s.b, u1: h.s.b } : h);
       const s = route(from, to, banned); if (!s) { alt = null; break; }
-      alt = describe(s, t0); bad = hitsOn(s, night).filter(h => h.block); if (bad.length) alt = null;
+      alt = describe(s, t0); bad = hitsOn(s).filter(h => h.block); if (bad.length) alt = null;
     }
-    return { main, hits, alt };
+    const a = from.node ? nodes[from.node].slice(1) : [from.la, from.lo], b = to.node ? nodes[to.node].slice(1) : [to.la, to.lo];
+    const direct = dist(a[0], a[1], b[0], b[1]) * 1.3 / 52 * 60;
+    return { main, hits, alt, short: direct < main.min }; // short: quicker on local roads we do not check
   }
   const ord = r => (r[0] === 'M' ? 0 : 1e5) + parseInt(r.slice(1), 10) + (/\(M\)/.test(r) ? .5 : 0);
-  root.Engine = { days, nodes, edges, closures, check, ord };
+  root.Engine = { nodes, edges, closures, check, join, slice, XY, ord };
 })(typeof window === 'undefined' ? globalThis : window);

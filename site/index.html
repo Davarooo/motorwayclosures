@@ -31,7 +31,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:
 .ends label{display:flex;align-items:center;gap:0;padding-left:14px}.ends label+label{border-top:1px solid var(--rule)}.ends label span{width:48px;color:var(--soft);font-size:16px}
 .ends input::placeholder{color:var(--soft);font-weight:400;opacity:1}.ends input{flex:1;height:50px;border:0;background:none;font-size:19px;font-weight:600;outline:0;padding:0}.ends:focus-within{outline:3px solid #e8a200;outline-offset:1px}
 #swap{position:absolute;right:5px;top:calc(50% - 22px);width:44px;border-radius:50%;color:var(--link);display:grid;place-items:center}#swap:hover{background:var(--fill)}
-#err{color:light-dark(#a8161d,#ff9d9d);margin:-8px 0 14px}#err:empty{display:none}
+#loc{display:flex;align-items:center;gap:8px;color:var(--link);font-weight:600;padding:0;margin:-12px 0 8px}#loc:hover span{text-decoration:underline;text-underline-offset:3px}#loc[hidden]{display:none}#old{background:light-dark(#fff3cd,#4a3b10);padding:11px max(20px,2vw)}#old[hidden]{display:none}
+#err{color:light-dark(#a8161d,#ff9d9d);margin:0 0 14px}#err:empty{display:none}
 .lb{display:flex;justify-content:space-between;align-items:baseline}.lb b{font-size:21px}
 [data-view]{display:none}body[data-v=route] [data-view=route],body[data-v=nights] [data-view=nights],body[data-v=roads] [data-view=roads],body[data-v=about] [data-view=about]{display:block}body[data-v=route] main.app{display:grid}.bar a[aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:4px -4px 16px}
@@ -57,13 +58,14 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{padding:18px 16px 24px}.mapbox{position:relative;height:460px}.bar{padding:4px 16px;gap:0 18px}.bar a:first-child{width:100%;min-height:40px}.bar a+a{min-height:36px}}
 </style>
 <header class="bar"><a href="#route" id="home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#cc2229"/><path d="M6 10.5h14v5H6z" fill="#fff"/></svg>Motorway Closures</a><a href="#nights">All closures</a><a href="#roads">Check a road</a><a href="#about">About</a></header>
+<p id="old" role="status" hidden></p>
 <main class="app" id="route" data-view="route">
 <div class="side">
 <h1>Where are you driving?</h1>
-<div class="ends"><label><span>From</span><input id="from" placeholder="Town or city" list="places" autocomplete="off"></label><label><span>To</span><input id="to" placeholder="Town or city" list="places" autocomplete="off"></label>
+<div class="ends"><label><span>From</span><input id="from" placeholder="Town or postcode" list="places" autocomplete="off"></label><label><span>To</span><input id="to" placeholder="Town or postcode" list="places" autocomplete="off"></label>
 <button type="button" id="swap" aria-label="Swap start and destination"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4"/></svg></button></div>
-<datalist id="places"></datalist><p id="err" role="alert"></p><div id="try"></div>
-<div class="lb"><span id="dl">Which night in January?</span></div><div class="days" id="days" role="group" aria-labelledby="dl"></div><p id="key" hidden></p>
+<datalist id="places"></datalist><button type="button" id="loc"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4"/></svg><span>Start from where I am</span></button><p id="err" role="alert"></p><div id="try"></div>
+<div class="lb"><span id="dl">Which day are you leaving?</span></div><div class="days" id="days" role="group" aria-labelledby="dl"></div><p id="key" hidden></p>
 <label for="time">Leaving at</label><select id="time"></select>
 <div id="ans" aria-live="polite"></div>
 <details id="det" hidden><summary>Roads you’ll be on</summary><ol id="steps"></ol></details>
@@ -84,47 +86,60 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 #rd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 48px}#rd div{padding:12px 0;border-bottom:1px solid var(--rule);line-height:1.4}
 .page{padding-block:28px 48px;min-height:70vh;max-width:820px}.qa h2{font-size:20px;margin:24px 0 4px}.page .days{margin:12px 0}
 </style>
-<div class="wrap page" data-view="nights"><div class="hd"><h1 id="nT"></h1><label class="ck"><input type="checkbox" id="slips">Show slip roads too</label></div><div class="days" id="days2" role="group" aria-label="Night in January"></div><p style="color:var(--soft)">Tap one to see it on the map.</p><div id="list"></div></div>
+<div class="wrap page" data-view="nights"><div class="hd"><h1 id="nT"></h1><label class="ck"><input type="checkbox" id="slips">Show slip roads too</label></div><div class="days" id="days2" role="group" aria-label="Night"></div><p style="color:var(--soft)">Tap one to see it on the map.</p><div id="list"></div></div>
 <div class="wrap page" data-view="roads"><h1><label for="rsel">Always on the same road?</label></h1><p>Pick it and we’ll show you what’s planned for the week.</p><select id="rsel"></select><div id="rd"></div></div>
 <div class="wrap page qa" data-view="about"><h1>About these closures</h1>
-<h2>Is this up to date?</h2><p>This is a preview. It uses National Highways’ plans as they stood on 29 December 2026, for 4 to 10 January 2027, and only the first part of their list. Some closures are missing.</p>
+<h2>Is this up to date?</h2><p>The list comes from National Highways, who plan the works. <span class="upd"></span></p>
+<h2>Which roads do you check?</h2><p>Motorways and the main A-roads in England that National Highways looks after. We don’t check council roads, most roads inside London, Wales or Scotland, and we don’t show live traffic or accidents. A few smaller A-roads are in “All closures” but not yet in the journey check.</p>
+<h2>What happens to my location?</h2><p>Nothing leaves your phone. If you tap “Start from where I am”, your browser asks you first, we find the nearest main road on your own device, and it’s forgotten when you close the page.</p>
 <h2>Can I rely on it?</h2><p>Roadworks get cancelled, moved and overrun. Our times are estimates. If a sign on the road says something different, trust the sign.</p>
 <h2>Where can I double-check?</h2><p>On the <a href="https://nationalhighways.co.uk/roads-and-travel/live-travel-updates/road-closure-report/">official closures list</a>. Have a look before you set off, never at the wheel.</p></div>
 <style>footer{background:var(--fill);padding:22px 0}footer small{font-size:15px;color:var(--soft)}</style>
-<footer><div class="wrap"><p>Preview for 4 to 10 January 2027. Some closures are missing, so check the signs. <a href="#about">More about this</a></p><small>Powered by National Highways’ Transport Data Feeds. We’re independent and not linked to National Highways.</small></div></footer>
+<footer><div class="wrap"><p><span class="upd"></span> Works get moved and cancelled, so trust the signs. <a href="#about">More about this</a></p><small>Powered by National Highways’ Transport Data Feeds. We’re independent and not linked to National Highways. Contains OS data © Crown copyright and database right 2026, Royal Mail data © Royal Mail copyright and database right 2026, and ONS data under the Open Government Licence v3.0. Town names: GeoNames, CC BY 4.0.</small></div></footer>
 
-<script src="engine.js"></script><script src="geo.js"></script>
+<script src="geo.js"></script><script src="closures.js"></script><script src="places.js"></script><script src="engine.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),E=window.Engine,G=window.Geo,D=E.days,N=E.nodes;
+const $=i=>document.getElementById(i),E=window.Engine,G=window.Geo,F=window.Feed,N=E.nodes,DAY=1440;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const isA=r=>r[0]=='A'&&!/\(M\)/.test(r),sh=r=>`<span class="sh${isA(r)?' a':''}">${r}</span>`;
-const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;if(m==0||m==1439)return'midnight';if(m==720)return'noon';const h=m/60|0,n=m%60;return(h%12||12)+(n?':'+String(n).padStart(2,'0'):'')+(h<12?'am':'pm')};
-const mins=s=>+s.slice(0,2)*60+ +s.slice(3),span=c=>`${clock(mins(c.s))} to ${clock(mins(c.e))}`,r5=m=>Math.round(m/5)*5;
-const dur=m=>{m=r5(m);return[m>=60?(m/60|0)+(m>=120?' hours':' hour'):'',m%60?m%60+' minutes':''].filter(Boolean).join(' ')};
-const via=a=>a.legs.map(l=>l.road).filter((x,i,q)=>x!=q[i-1]).join(', ').replace(/, ([^,]*)$/,' and $1'),dn=d=>D.find(x=>x.d==d);
-const plain=t=>t.replace(/\bJ(\d+a?)\b/g,'junction $1').replace(/junction (\w+) to junction (\w+)/,'junctions $1 to $2').replace(/ closed$/,'');
-const low=t=>t[0].toLowerCase()+t.slice(1);
-// The nearest town people would recognise, for each full closure.
-const NEAR=[['A1|Northbound, Wy','St Neots'],['A11|','Attleborough'],['A21|','Sevenoaks'],['A27|Eastbound, L','Havant'],['A30|','Okehampton'],['A31|Both directions, M','Wimborne'],['A31|Both directions, R','Bere Regis'],['A36|','Salisbury'],['A46|','Coventry'],['A47|','Great Yarmouth'],['A259|Both','Rye'],['A259|East','Bexhill'],['A500|','Stoke-on-Trent'],['A303|','Basingstoke'],['M1|Southbound, J26','Nottingham'],['M1|Northbound, J29','Chesterfield'],['M4|Eastbound, J17','Swindon'],['M4|Eastbound, J14','Newbury'],['M6|Southbound, J','Birmingham'],['M6|Southbound to M56','Warrington'],['M25|Clockwise, J2 ','Dartford'],['M25|Clockwise, J12','Staines'],['M25|Clockwise, J23','Potters Bar'],['M25|Anticlockwise, J16','Uxbridge'],['M25|Anticlockwise, J29','Brentwood'],['M32|','Bristol'],['M40|','Gerrards Cross'],['M42|','Sutton Coldfield'],['M45|','Rugby'],['M56|','Altrincham'],['M60|Clock','Prestwich'],['M60|Anti','Eccles'],['M61|','Swinton']];
-for(const c of E.closures){const m=NEAR.find(q=>(c.r+'|'+c.t).startsWith(q[0]));c.near=c.k!='S'&&m?m[1]:''}
-const towns=Object.entries(N).filter(e=>e[1][3]).sort((a,b)=>a[1][0]<b[1][0]?-1:1),find=v=>{v=v.trim().toLowerCase();if(v=='london')v='central london';const m=towns.filter(e=>e[1][0].toLowerCase().startsWith(v));return v&&(towns.find(e=>e[1][0].toLowerCase()==v)||(m.length==1&&m[0])||0)};
-$('places').innerHTML=towns.map(e=>`<option value="${e[1][0]}">`).join('');
-let S={from:'',to:'',day:9,time:1290},rec=[],focusPin=null,road='M25',msg='',cur,main=null;
-try{rec=(JSON.parse(localStorage.mcr2||'[]')).filter(p=>N[p[0]]&&N[p[1]])}catch(e){}
-const stop=(f,t,d,m)=>E.check(f,t,d,m).hits.find(h=>h.block);
+const isA=r=>r[0]!='M'&&!/\(M\)/.test(r),sh=r=>`<span class="sh${isA(r)?' a':''}">${r}</span>`;
+const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;if(m==0||m==1439)return'midnight';if(m==720)return'noon';const h=m/60|0,n=m%60;return(h%12||12)+(n?':'+String(n).padStart(2,'0'):'')+(h<12?'am':'pm')},r5=m=>Math.round(m/5)*5;
+const dur=m=>{m=r5(m);return[m>=60?(m/60|0)+(m>=120?' hours':' hour'):'',m%60?m%60+' minutes':''].filter(Boolean).join(' ')||'5 minutes'};
+// Days run from the first day in the feed. "Today" is today in England, wherever the reader is.
+const base=Date.parse(F.base+'T00:00Z'),dayOf=i=>{const d=new Date(base+i*864e5),f=o=>d.toLocaleDateString('en-GB',{timeZone:'UTC',...o});return{i,wd:f({weekday:'long'}),short:f({weekday:'short'}).slice(0,3),num:d.getUTCDate(),long:f({weekday:'long',day:'numeric',month:'long'}).replace(',','')}};
+const uk=(()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return Math.round((Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}Z`)-base)/6e4)})();
+const now=Math.max(0,uk),today=Math.min(Math.max(0,Math.floor(now/DAY)),Math.max(0,F.days-7)),D=[0,1,2,3,4,5,6].map(k=>dayOf(today+k)),dn=i=>dayOf(i);
+{const m=new Date(F.made),t=m.toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true}).replace(',','').replace(/ at |, /,' at ').replace(/\s(am|pm)/i,'$1');for(const u of document.querySelectorAll('.upd'))u.textContent=`Last updated ${t}.`;
+if(Date.now()-m>36*36e5){$('old').hidden=false;$('old').innerHTML=`This list was last updated on ${t}. Please check the <a href="https://nationalhighways.co.uk/roads-and-travel/live-travel-updates/road-closure-report/">official closures list</a> too.`}}
+const DW={n:'northbound',s:'southbound',e:'eastbound',w:'westbound',c:'clockwise',a:'anticlockwise'},low=t=>t[0].toLowerCase()+t.slice(1);
+const span=c=>c.e-c.s>DAY?`${clock(c.s)} ${dn(Math.floor(c.s/DAY)).wd} to ${clock(c.e)} ${c.e-c.s>6*DAY?dn(Math.floor(c.e/DAY)).long.replace(/^\w+ /,''):dn(Math.floor(c.e/DAY)).wd}`:`${clock(c.s)} to ${clock(c.e)}`;
+const via=a=>a.legs.map(l=>l.road).filter((x,i,q)=>x!=q[i-1]).join(', ').replace(/, ([^,]*)$/,' and $1');
+const onNight=(c,i)=>!c.off&&c.s<(i+1)*DAY+300&&c.e>i*DAY+720,same=(a,b)=>a.r==b.r&&a.t==b.t&&a.s==b.s,uniq=q=>q.filter((c,i)=>q.findIndex(z=>same(z,c))==i);
+for(const c of E.closures)if(c.k=='R'&&/tunnel/i.test(c.t))c.t+=' (the other tunnel stays open)';
+// Places ---------------------------------------------------------------
+const PL=new Map(),put=p=>{const k=p.n.toLowerCase();if(!PL.has(k)){p.k=k;PL.set(k,p)}};
+const towns=Object.entries(N).filter(e=>e[1][3]).sort((a,b)=>a[1][0]<b[1][0]?-1:1);
+for(const[k,n]of towns)put({n:n[0],la:n[1],lo:n[2],node:k});
+const load=(s,x)=>s.split(';').forEach(q=>{const[n,a,b]=q.split('|');put({n,la:+a,lo:+b,...x})});load(Places.air,{});load(Places.towns,{});
+const NAMES=[...PL.values()];load(Places.post,{pc:1});
+const AKA={london:'central london',hull:'hull','kings lynn':"king's lynn",'newcastle upon tyne':'newcastle',gatwick:'gatwick','gatwick airport':'gatwick','heathrow airport':'heathrow'},OUT=/^(cardiff|swansea|newport, wales|wrexham|bangor|aberystwyth|edinburgh|glasgow|aberdeen|dundee|inverness|stirling|perth|belfast)$/;
+const code=v=>{const t=v.toUpperCase().replace(/\s+/g,'');const m=t.match(/^([A-Z]{1,2}\d[A-Z\d]?)\d[A-Z]{2}$/)||t.match(/^([A-Z]{1,2}\d[A-Z\d]?)$/);return m&&m[1]};
+const starts=v=>[...('london'.startsWith(v)?[PL.get('central london')]:[]),...NAMES.filter(p=>p.k.startsWith(v))];
+const find=v=>{v=v.trim().toLowerCase().replace(/\s+/g,' ');v=AKA[v]||v;if(!v)return 0;const c=code(v);if(c)return PL.get(c.toLowerCase())||0;return PL.get(v)||(v.length>2&&starts(v)[0])||0};
+let S={from:'',to:'',day:today,time:0},rec=[],focusPin=null,road='M25',msg='',cur,main=null;
+S.time=Math.floor(now/DAY)==today&&now%DAY>1200?Math.min(1680,Math.ceil(now%DAY/30)*30):1200;
+try{rec=(JSON.parse(localStorage.mcr3||'[]')).filter(p=>PL.has(p[0])&&PL.has(p[1]))}catch(e){}
+const P=k=>PL.get(k),abs=(d,t)=>d*DAY+t,ck=(f,t,d,m)=>E.check(P(f),P(t),abs(d,m)),stop=(f,t,d,m)=>ck(f,t,d,m).hits.find(h=>h.block);
 
 // Map -----------------------------------------------------------------
-const XY=(la,lo)=>[(lo+6.6)*600,(56-la)*1000],pt=k=>XY(N[k][1],N[k][2]),at=k=>G.at[k];
-const pts=G.edges.map(d=>{let x=0,y=0;return d.match(/[Ml]-?\d+ -?\d+/g).map((s,i)=>{const[a,b]=s.slice(1).split(' ').map(Number);if(i){x+=a;y+=b}else{x=a;y=b}return[x,y]})});
-const onRoad=c=>{const p=XY(c.la,c.lo);if(!c.on)return p;let b=[9e9,p];const q=pts[c.on.e.i];for(let i=1;i<q.length;i++){const[a,z]=[q[i-1],q[i]],dx=z[0]-a[0],dy=z[1]-a[1],u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))),o=[a[0]+u*dx,a[1]+u*dy],d=Math.hypot(o[0]-p[0],o[1]-p[1]);if(d<b[0])b=[d,o]}return b[0]<130?b[1]:p};
+const pt=k=>E.XY(N[k][1],N[k][2]),at=k=>{const p=P(k);return p.node?G.at[p.node]:E.XY(p.la,p.lo)},line=(q,m='M')=>m+q.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L');
 const T1='lon_c bir man lee ncl bri nor ply'.split(' '),T2='liv she not sou cam oxf exe hul car pet yor mid lei cov dov bto'.split(' ');
 const svg=$('map');let V={x:700,y:900,w:4600},anim;
 const ratio=()=>svg.clientHeight/svg.clientWidth||1;
 svg.innerHTML=`<path d="${G.land}" fill="var(--land)"/><path d="${G.other}" fill="var(--oth)"/><path d="${G.urban}" fill="var(--urb)"/><path d="${G.roads}" fill="none" stroke="var(--road)" stroke-width="2.4"/><path d="${G.edges.join('')}" fill="none" stroke="var(--net)" stroke-width="1.8"/><g id="mr"></g><g id="mt"></g><g id="mc"></g><g id="me"></g>`;
-$('mt').innerHTML=towns.map(([k,n])=>{const p=pt(k),t=T1.includes(k)?1:T2.includes(k)?2:3;return`<g data-x="${p[0]}" data-y="${p[1]}" data-t="${t}" data-k="${k}"><text class="${t==1?'big':''}" text-anchor="middle" y="-7">${k=='lon_c'?'London':n[0]}</text></g>`}).join('');
+$('mt').innerHTML=towns.map(([k,n])=>{const p=G.at[k],t=T1.includes(k)?1:T2.includes(k)?2:3;return`<g data-x="${p[0]}" data-y="${p[1]}" data-t="${t}" data-k="${k}"><text class="${t==1?'big':''}" text-anchor="middle" y="-7">${k=='lon_c'?'London':n[0]}</text></g>`}).join('');
 function view(v){V=v;const k=V.w/(svg.clientWidth||600);svg.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.w*ratio()}`);
- for(const g of svg.querySelectorAll('[data-x]')){g.setAttribute('transform',`translate(${g.dataset.x} ${g.dataset.y}) scale(${k})`);if(g.dataset.t){const p=[+g.dataset.x,+g.dataset.y],off=[S.from,S.to].filter(Boolean).some(z=>g.dataset.k==z||Math.abs(p[0]-at(z)[0])<105*k&&Math.abs(p[1]-at(z)[1])<20*k);g.style.display=g.dataset.t<=(k<2.6?3:k<6.2?2:1)&&!off?'':'none';
+ for(const g of svg.querySelectorAll('[data-x]')){g.setAttribute('transform',`translate(${g.dataset.x} ${g.dataset.y}) scale(${k})`);if(g.dataset.t){const p=[+g.dataset.x,+g.dataset.y],off=[S.from,S.to].filter(Boolean).some(z=>P(z).node==g.dataset.k||Math.abs(p[0]-at(z)[0])<105*k&&Math.abs(p[1]-at(z)[1])<20*k);g.style.display=g.dataset.t<=(k<2.6?3:k<6.2?2:1)&&!off?'':'none';
   g.firstChild.setAttribute('y',main&&Math.hypot(p[0]-main[0],p[1]-main[1])<42*k?32:-7)}}}
 function fly(v){cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)return view(v);const a={...V},t0=performance.now();const f=t=>{const u=Math.min(1,(t-t0)/380),e=1-(1-u)**3;view({x:a.x+(v.x-a.x)*e,y:a.y+(v.y-a.y)*e,w:a.w+(v.w-a.w)*e});if(u<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
 function box(P,pad=1.12,min=900){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),cw=svg.clientWidth||600,w=Math.max(min,(b-a)*pad/(1-Math.min(.6,240/cw)),(d-c)*pad/(1-90/(svg.clientHeight||500))/ratio());return{x:(a+b)/2-w/2,y:(c+d)/2-w*ratio()/2,w}}
@@ -133,76 +148,84 @@ $('zin').onclick=()=>fly(zoom(.6));$('zout').onclick=()=>fly(zoom(1.65));$('zfit
 svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const b=svg.getBoundingClientRect();view(zoom(e.deltaY>0?1.15:.87,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height))},{passive:false});
 let drag;svg.onpointerdown=e=>{if(e.pointerType=='mouse'&&!e.target.closest('.pin')){cancelAnimationFrame(anim);drag=[e.clientX,e.clientY,V.x,V.y];svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing'}};
 svg.onpointermove=e=>{if(drag){const k=V.w/svg.clientWidth;view({x:drag[2]-(e.clientX-drag[0])*k,y:drag[3]-(e.clientY-drag[1])*k,w:V.w})}};svg.onpointerup=svg.onpointercancel=()=>{drag=null;svg.style.cursor='grab'};svg.style.cursor='grab';
-function tip(c){for(const g of svg.querySelectorAll('.pin')){const q=g.children[1],on=g.dataset.c==c.id;q.dataset.f??=q.getAttribute('fill');q.setAttribute('fill',on?'#cc2229':q.dataset.f);q.setAttribute('stroke-width',on?4:2)}$('tip').innerHTML=`<b>${c.r}${c.near?' near '+c.near:''}</b><br>${esc(plain(c.t))}<br>Shut ${span(c)}<button type="button" aria-label="Close">×</button>`;$('tip').hidden=false}
+function tip(c){for(const g of svg.querySelectorAll('.pin')){const q=g.children[1],on=g.dataset.c==c.id;q.dataset.f??=q.getAttribute('fill');q.setAttribute('fill',on?'#cc2229':q.dataset.f);q.setAttribute('stroke-width',on?4:2)}$('tip').innerHTML=`<b>${c.r}${c.near?' near '+c.near:''}</b><br>${esc(c.t)}<br>Shut ${span(c)}<button type="button" aria-label="Close">×</button>`;$('tip').hidden=false}
 $('tip').onclick=e=>{if(e.target.closest('button'))$('tip').hidden=true};
 svg.addEventListener('click',e=>{const p=e.target.closest('.pin');if(p)tip(E.closures[p.dataset.c])});
 const noentry=(r,w,f='#cc2229')=>`<circle r="${r}" fill="${f}" stroke="#fff" stroke-width="${w}"/><rect x="${-r*.6}" y="${-r*.19}" width="${r*1.2}" height="${r*.38}" fill="#fff"/>`;
 function map(a,b,hit){
- const P=r=>r.legs.flatMap(l=>l.es).map(e=>G.edges[e.i]).join('');
- $('mr').innerHTML=!a?'':(b?`<path d="${P(b)}" fill="none" stroke="var(--halo)" stroke-width="8"/><path d="${P(b)}" fill="none" stroke="#e09a00" stroke-width="4.5"/>`:'')+`<path d="${P(a)}" fill="none" stroke="var(--halo)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${P(a)}" fill="none" stroke="var(--rt)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`+
- [...a.legs,...(b?b.legs:[])].filter(l=>l.km>28).filter((l,i,q)=>q.findIndex(z=>z.road==l.road)==i).map(l=>{const t=l.km*.62;let s=0,e=l.es[0];for(const z of l.es){e=z;s+=z.km;if(s>=t)break}const q=pts[e.i],p=q.length>2?q[q.length>>1]:[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],w=l.road.length*7.5+9;return`<g class="rn${isA(l.road)?' a':''}" data-x="${p[0]}" data-y="${p[1]}"><rect x="${-w/2}" y="-10" width="${w}" height="20" rx="4" fill="${isA(l.road)?'#00694b':'#0b5cad'}" stroke="var(--halo)" stroke-width="1.5"/><text text-anchor="middle" y="5">${l.road}</text></g>`}).join('');
+ const pts=z=>E.slice(z.e,z.a,z.b),P1=r=>line(r.legs.flatMap(l=>l.es).flatMap(pts)),tail=r=>{const q=r.legs.flatMap(l=>l.es).flatMap(pts);return line([at(S.from),q[0]])+line([q[q.length-1],at(S.to)])};
+ $('mr').innerHTML=!a?'':`<path d="${tail(a)}" fill="none" stroke="var(--rt)" stroke-width="2.5" stroke-dasharray="2 5"/>`+(b?`<path d="${P1(b)}" fill="none" stroke="var(--halo)" stroke-width="8"/><path d="${P1(b)}" fill="none" stroke="#e09a00" stroke-width="4.5"/>`:'')+`<path d="${P1(a)}" fill="none" stroke="var(--halo)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${P1(a)}" fill="none" stroke="var(--rt)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`+
+ [...a.legs,...(b?b.legs:[])].filter(l=>l.km>28).filter((l,i,q)=>q.findIndex(z=>z.road==l.road)==i).map(l=>{const t=l.km*.62;let s=0,e=l.es[0];for(const z of l.es){e=z;s+=z.km;if(s>=t)break}const q=pts(e),p=q.length>2?q[q.length>>1]:[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],w=l.road.length*7.5+9;return`<g class="rn${isA(l.road)?' a':''}" data-x="${p[0]}" data-y="${p[1]}"><rect x="${-w/2}" y="-10" width="${w}" height="20" rx="4" fill="${isA(l.road)?'#00694b':'#0b5cad'}" stroke="var(--halo)" stroke-width="1.5"/><text text-anchor="middle" y="5">${l.road}</text></g>`}).join('');
  const sl=$('slips').checked;
- $('mc').innerHTML=E.closures.filter(c=>c.n.includes(S.day)&&(c.k!='S'||sl)).sort((x,y)=>(x==hit)-(y==hit)).map(c=>{const p=onRoad(c),m=c==hit;return`<g class="pin" data-c="${c.id}" data-x="${p[0]}" data-y="${p[1]}"><circle r="20" fill="transparent"/>${noentry(m?15:c.k=='S'?6:9,m?3:2,m||!a?'#cc2229':'#85837e')}<title>${c.r}${c.near?' near '+c.near:''}, ${esc(plain(c.t))}</title></g>`}).join('');
- $('me').innerHTML=[S.from,S.to].map((k,i)=>{if(!k)return'';const p=at(k),z=i?S.from:S.to,q=z?at(z):p,l=p[0]<q[0];return`<g data-x="${p[0]}" data-y="${p[1]}"><circle r="7" fill="var(--halo)" stroke="var(--rt)" stroke-width="4"/><text class="end" x="${l?-14:14}" y="6" text-anchor="${l?'end':'start'}">${N[k][0]}</text></g>`}).join('');
- main=hit?onRoad(hit):null;
+ $('mc').innerHTML=uniq(E.closures.filter(c=>onNight(c,S.day)&&(c.k!='S'||sl)||c==hit)).sort((x,y)=>(hit&&same(x,hit))-(hit&&same(y,hit))).map(c=>{const p=c.xy,m=hit&&same(c,hit);return`<g class="pin" data-c="${c.id}" data-x="${p[0]}" data-y="${p[1]}"><circle r="20" fill="transparent"/>${noentry(m?15:c.k=='S'||c.k=='R'?6:9,m?3:2,m||!a?'#cc2229':'#85837e')}<title>${c.r}${c.near?' near '+c.near:''}, ${esc(c.t)}</title></g>`}).join('');
+ $('me').innerHTML=[S.from,S.to].map((k,i)=>{if(!k)return'';const p=at(k),z=i?S.from:S.to,q=z?at(z):p,l=p[0]<q[0];return`<g data-x="${p[0]}" data-y="${p[1]}"><circle r="7" fill="var(--halo)" stroke="var(--rt)" stroke-width="4"/><text class="end" x="${l?-14:14}" y="6" text-anchor="${l?'end':'start'}">${esc(P(k).n)}</text></g>`}).join('');
+ main=hit?hit.xy:null;
  $('leg').textContent=a?'Grey signs aren’t on your route':'Tap a sign to see what’s shut';
- cur=!a?box(['ncl','ply','dov','nor','car'].map(at),1,900):box([...a.legs,...(b?b.legs:[])].flatMap(l=>l.es).flatMap(e=>pts[e.i]).concat([S.from,S.to].map(at)));
+ cur=!a?box(['ncl','ply','dov','nor','car'].map(k=>G.at[k]),1,900):box([...a.legs,...(b?b.legs:[])].flatMap(l=>l.es).flatMap(pts).concat([S.from,S.to].map(at)));
 }
 // Answer --------------------------------------------------------------
 let last='';
 function show(){
- const ok=S.from&&S.to,d=dn(S.day);
- for(const k of['from','to'])if(document.activeElement!=$(k)||S[k])$(k).value=S[k]?N[S[k]][0]:'';
- const st=[];for(let m=720;m<=2160;m+=30)st.push(ok&&!!stop(S.from,S.to,S.day,m));
- const nx=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],wd=d.long.split(' ')[0],opt=(m,i)=>`<option value="${m}"${m==S.time?' selected':''}>${clock(m)}${st[i]?' (your route is shut)':''}</option>`,all=st.map((_,i)=>opt(720+i*30,i));
- $('time').innerHTML=`<optgroup label="${wd}">${all.slice(0,24).join('')}</optgroup><optgroup label="${nx[(nx.indexOf(wd)+1)%7]}, after midnight">${all.slice(24).join('')}</optgroup>`;
- let any=0;$('days').innerHTML=D.map(x=>{const b=ok&&stop(S.from,S.to,x.d,S.time);any+=!!b;return`<button type="button" data-d="${x.d}" aria-pressed="${x.d==S.day}">${x.short.slice(0,3)}<b>${x.d}</b><i${b?' class="x"':''}></i>${b?'<span class="vh">your route is shut</span>':''}</button>`}).join('');
+ const ok=S.from&&S.to,d=dn(S.day),first=S.day*DAY==Math.floor(now/DAY)*DAY?now%DAY:-1;
+ for(const k of['from','to'])if(S[k])$(k).value=P(S[k]).n;
+ const st=[];for(let m=300;m<1740;m+=30)st.push(ok&&!!stop(S.from,S.to,S.day,m));
+ const opt=(b,i)=>{const m=300+i*30;return m<first-29&&m!=S.time?'':`<option value="${m}"${m==S.time?' selected':''}>${clock(m)}${b?' (your route is shut)':''}</option>`},all=st.map(opt);
+ $('time').innerHTML=`<optgroup label="${d.wd}">${all.slice(0,38).join('')}</optgroup><optgroup label="${dn(S.day+1).wd}, after midnight">${all.slice(38).join('')}</optgroup>`;
+ let any=0;$('days').innerHTML=D.map(x=>{const b=ok&&stop(S.from,S.to,x.i,S.time);any+=!!b;return`<button type="button" data-d="${x.i}" aria-pressed="${x.i==S.day}">${x.short}<b>${x.num}</b><i${b?' class="x"':''}></i>${b?'<span class="vh">your route is shut</span>':''}</button>`}).join('');
  $('key').hidden=!any;$('key').textContent=`Your route is shut if you leave at ${clock(S.time)}`;
- const ex=[...rec,['lee','lon_c'],['bri','lon_w'],['man','bir']].filter((p,i,a)=>a.findIndex(q=>q.join()==p.join())==i).slice(0,3);
- $('try').hidden=ok;$('try').innerHTML=(rec.length?'Your last journeys, or an example':'Or try an example')+ex.map(p=>`<button type="button" data-p="${p.join()}">${N[p[0]][0]} to ${N[p[1]][0]}</button>`).join('');
- $('ans').hidden=$('det').hidden=!ok;
+ const ex=[...rec,['leeds','central london'],['bristol','heathrow'],['manchester','birmingham']].filter((p,i,a)=>a.findIndex(q=>q.join()==p.join())==i).slice(0,3);
+ $('try').hidden=ok;$('try').innerHTML=(rec.length?'Your last journeys, or an example':'Or try an example')+ex.map(p=>`<button type="button" data-p="${esc(p.join('|'))}">${esc(P(p[0]).n)} to ${esc(P(p[1]).n)}</button>`).join('');
+ $('loc').hidden=!!S.from;$('ans').hidden=$('det').hidden=!ok;
  if(!ok){map(null,null,null);const f1=last=='';last='none'+S.from+S.to;f1?view(cur):fly(cur);return}
- const f=N[S.from][0],t=N[S.to][0],r=E.check(S.from,S.to,S.day,S.time),h=r.hits.find(x=>x.block),M=r.main,al=r.alt,near=al&&al.min-M.min<=25;
- const i0=(S.time-720)/30,go=i=>720+i*30;let e=-1,l=-1;if(h){for(let i=i0;i>=0;i--)if(!st[i]){e=i;break}for(let i=i0;i<st.length;i++)if(!st[i]){l=i;break}}
- const A=$('ans');A.className=h?'':'ok';
- if(h){const c=h.c,set=e>=0?e:l;
-  A.innerHTML=`<h2><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true">${noentry(15,0)}</svg>The ${c.r} is shut${c.near?' near '+c.near:' on your way'}</h2><p>You’d get there around ${clock(r5(h.at))}. It’s closed ${esc(low(plain(c.t)).replace(',','').replace(/junctions (\w+) to (\w+)/,'between junctions $1 and $2'))}, from ${span(c)}.</p>`+
-  (set>=0?`<div class="op"><span>${e>=0?`Leave by <b>${clock(go(e))}</b> and you’ll get past before it shuts.`:`Wait until <b>${clock(go(l))}</b> and it’ll be open again.`}</span><button type="button" data-t="${go(set)}">Use ${clock(go(set))}</button></div>`:'')+
-  `<div class="op"><span>${near?`Or go round on the ${via({legs:al.legs.filter(l=>!M.legs.some(m=>m.road==l.road))})||via(al)}. ${al.min-M.min<5?'It takes about the same time.':`Allow ${dur(al.min-M.min)} more.`}`:'Have to go then? Follow the yellow diversion signs and allow extra time.'}</span></div>`;
-  msg=`Heads up: the ${c.r} is shut${c.near?' near '+c.near:''} on ${dn(S.day).long}, ${span(c)} (${low(plain(c.t))}).${e>=0?` Leaving ${f} by ${clock(go(e))} should get you to ${t} before it closes.`:''}`;
+ const f=P(S.from).n,t=P(S.to).n,F1=S.from=='me'?'where you are':f,r=ck(S.from,S.to,S.day,S.time),h=r.hits.find(x=>x.block),M=r.main,al=r.alt,near=al&&al.min-M.min<=25,nm=v=>v=='>'?t:N[v][0].replace(/^(M\d+) J(\w+)/,'$1 junction $2');
+ const i0=(S.time-300)/30;let e=-1,l=-1;if(h){for(let i=i0-1;i>=0&&300+i*30>=first;i--)if(!st[i]){e=i;break}for(let i=i0+1;i<st.length;i++)if(!st[i]){l=i;break}}
+ const go=i=>300+i*30,A=$('ans');A.className=h?'':'ok';
+ const part=[...new Set(r.hits.filter(x=>!x.block&&x.c.k=='R'&&/tunnel/i.test(x.c.t)).map(()=>'One of the Dartford tunnels is shut then, so allow longer at the crossing.'))].join(''),short=r.short?`There’s a more direct way on smaller roads that we can’t check. `:'';
+ if(h){const c=h.c,set=e>=0?e:l,to=c.k=='L'?` slip onto the ${c.to[0]}`:'';
+  A.innerHTML=`<h2><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true">${noentry(15,0)}</svg>${c.k=='L'?`The ${c.r} link to the ${c.to[0]} is shut`:`The ${c.r} is shut${c.near?' near '+esc(c.near):' on your way'}`}</h2><p>You’d get there around ${clock(r5(h.at))}. ${c.k=='L'?'It’s closed':`It’s closed ${esc(low(c.t).replace(',','').replace(/junctions (\w+) to (\w+)$/,'between junctions $1 and $2'))},`} from ${span(c)}.${r.hits.filter(x=>x.block).length>1?` There’s more shut further on, and we’ve counted that too.`:''}</p>`+
+  (set>=0?`<div class="op"><span>${e>=0?`Leave by <b>${clock(go(e))}</b> and you’ll miss it.`:`Wait until <b>${clock(go(l))}</b> and it’ll be open again.`}</span><button type="button" data-t="${go(set)}">Use ${clock(go(set))}</button></div>`:'')+
+  `<div class="op"><span>${short}${near?`Or go round on the ${via({legs:al.legs.filter(l=>!M.legs.some(m=>m.road==l.road))})||via(al)}. ${al.min-M.min<5?'It takes about the same time.':`Allow ${dur(al.min-M.min)} more.`}`:'Have to go then? Follow the yellow diversion signs and allow extra time.'}</span></div>`;
+  msg=`Heads up: the ${c.r} is shut${c.near?' near '+c.near:''} on ${d.long}, ${span(c)} (${low(c.t)}).${e>=0?` Leaving ${S.from=='me'?'':f+' '}by ${clock(go(e))} should get you to ${t} before it closes.`:''}`;
  }else{
-  A.innerHTML=`<h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1f7a43"/><path d="M8 15.5l5 5 9.5-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Looks fine for ${d.long.split(' ')[0]}</h2><p>We can’t see any planned closures on your way. It’s about ${dur(M.min)} on the ${via(M)}, so you’d be there around ${clock(r5(S.time+M.min))}.</p>`;
-  msg=`${f} to ${t} on ${d.long}, leaving ${clock(S.time)}: no planned closures found on the ${via(M)}.`;
+  A.innerHTML=`<h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1f7a43"/><path d="M8 15.5l5 5 9.5-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Looks fine for ${d.wd}</h2><p>We can’t see any planned closures on the ${via(M)}. It takes about ${dur(M.min)}, so you’d be there around ${clock(r5(S.time+M.min))}. ${part}</p>${short?`<p>${short}</p>`:''}`;
+  msg=`${S.from=='me'?'To':f+' to'} ${t} on ${d.long}, leaving ${clock(S.time)}: no planned closures found on the ${via(M)}.`;
  }
  A.insertAdjacentHTML('beforeend',`<div class="op"><button type="button" class="q" id="copy">Copy a message to send someone</button></div>`);
- $('steps').innerHTML=M.legs.map(q=>{const x=r.hits.filter(k=>q.es.some(z=>z.i==k.i)&&!k.block);return`<li>${sh(q.road)}<span>${q.dir[0].toUpperCase()+q.dir.slice(1)} to ${esc(N[q.to][0].replace(/^(M\d+) J(\w+)/,'$1 junction $2'))}${x.length?`<small>Slip road shut: ${x.map(k=>esc(low(plain(k.c.t)))).join('; ')}</small>`:''}</span><span>${Math.max(1,Math.round(q.km*.6214))} miles</span></li>`}).join('');
+ $('steps').innerHTML=M.legs.map(q=>{const x=r.hits.filter(k=>q.es.includes(k.s)&&!k.block);return`<li>${sh(q.road)}<span>${q.dir[0].toUpperCase()+q.dir.slice(1)} to ${esc(nm(q.to))}${x.length?`<small>Also shut: ${x.map(k=>esc(low(k.c.t))).join('; ')}</small>`:''}</span><span>${Math.max(1,Math.round(q.km*.6214))} miles</span></li>`}).join('');
  map(M,h&&near?al:null,h&&h.c);const key=S.from+S.to+(h&&near);if(key!=last){last=key;$('tip').hidden=true;fly(cur)}else view(V);
-
 }
+const rank={C:0,L:1,R:2,S:3};
 function list(){
- $('days2').innerHTML=D.map(x=>`<button type="button" data-d="${x.d}" aria-pressed="${x.d==S.day}">${x.short.slice(0,3)}<b>${x.d}</b></button>`).join('');
- const c=E.closures.filter(c=>c.n.includes(S.day)&&($('slips').checked||c.k!='S')).sort((a,b)=>(a.k=='S')-(b.k=='S')||E.ord(a.r)-E.ord(b.r));
- $('nT').textContent=`Shut on ${dn(S.day).long.replace(' January','')} January, overnight`;
- $('list').innerHTML=c.map(x=>`<button type="button" data-c="${x.id}">${sh(x.r)}<span><b>${x.near||esc(plain(x.t))}</b><small>${x.near?esc(plain(x.t)):'Slip road only'}</small></span><span>${span(x)}</span></button>`).join('');
+ $('days2').innerHTML=D.map(x=>`<button type="button" data-d="${x.i}" aria-pressed="${x.i==S.day}">${x.short}<b>${x.num}</b></button>`).join('');
+ const c=uniq(E.closures.filter(c=>onNight(c,S.day)&&($('slips').checked||c.k!='S'))).sort((a,b)=>rank[a.k]-rank[b.k]||E.ord(a.r)-E.ord(b.r)||a.s-b.s);
+ $('nT').textContent=`Shut on ${dn(S.day).long}, overnight`;
+ $('list').innerHTML=c.map(x=>`<button type="button" data-c="${x.id}">${sh(x.r)}<span><b>${esc(x.near||x.t)}</b><small>${x.near?esc(x.t):''}${x.k=='R'&&!/tunnel/i.test(x.t)?' (part of it)':''}</small></span><span>${span(x)}</span></button>`).join('')||'<p>Nothing planned.</p>';
 }
 function week(){
- const c=E.closures.filter(c=>c.r==road);
- $('rd').innerHTML=D.map(d=>{const q=c.filter(x=>x.n.includes(d.d)).sort((a,b)=>(a.k=='S')-(b.k=='S'));return`<div><b>${d.long}</b>${q.length?q.map(x=>`<br>${x.near?x.near+': '+esc(low(plain(x.t))):esc(plain(x.t))}<small>${span(x)}${x.k=='S'?', slip road only':''}</small>`).join(''):'<small>Nothing planned</small>'}</div>`}).join('');
+ const c=uniq(E.closures.filter(c=>c.r==road));
+ $('rd').innerHTML=D.map(d=>{const q=c.filter(x=>onNight(x,d.i)).sort((a,b)=>rank[a.k]-rank[b.k]||a.s-b.s);return`<div><b>${d.long}</b>${q.length?q.map(x=>`<br>${x.near?esc(x.near)+': ':''}${esc(x.near?low(x.t):x.t)}<small>${span(x)}</small>`).join(''):'<small>Nothing planned</small>'}</div>`}).join('');
 }
 const rs=[...new Set(E.closures.map(c=>c.r))].sort((a,b)=>E.ord(a)-E.ord(b));$('rsel').innerHTML=rs.map(r=>`<option>${r}</option>`).join('');$('rsel').value=road;$('rsel').onchange=e=>{road=e.target.value;week()};
-const keep=()=>{rec=[[S.from,S.to],...rec.filter(p=>p.join()!=S.from+','+S.to)].slice(0,3);try{localStorage.mcr2=JSON.stringify(rec)}catch(e){}};
-function place(k){const i=$(k);if(!i.value.trim()){S[k]='';$('err').textContent='';show();return}const v=find(i.value),o=k=='from'?'to':'from',bad=!v?'We don’t know that place yet. Try a nearby city, like Leeds.':v[0]==S[o]?'That’s the same place twice.':'';i.setAttribute('aria-invalid',!!bad);$('err').textContent=bad;if(!bad&&v[0]!=S[k]){S[k]=v[0];if(S.from&&S.to)keep();show()}}
-for(const k of['from','to']){$(k).onfocus=e=>e.target.select();$(k).onchange=()=>place(k);$(k).oninput=()=>{const v=find($(k).value);if(v&&v[1][0]==$(k).value)place(k)}}
-$('time').onchange=e=>{S.time=+e.target.value;show()};$('swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];$('err').textContent='';show()};
+const keep=()=>{if(S.from=='me'||S.to=='me')return;rec=[[S.from,S.to],...rec.filter(p=>p.join()!=S.from+','+S.to)].slice(0,3);try{localStorage.mcr3=JSON.stringify(rec)}catch(e){}};
+const bad_={};function err(t,k='x'){bad_[k]=t;$('err').textContent=bad_.x||bad_.from||bad_.to||'';if(k!='x')$(k).setAttribute('aria-invalid',!!t)}
+const wipe=()=>{for(const k of['x','from','to'])err('',k)};
+function place(k){const i=$(k),raw=i.value.trim();if(S[k]&&raw==P(S[k]).n){err('',k);return}if(!raw){S[k]='';err('',k);show();return}
+ const v=find(raw),o=k=='from'?'to':'from',far=v&&(E.join(v),!v.node&&v.far>45),bad=!v?(OUT.test(raw.toLowerCase())?'We only cover England for now.':code(raw)?'We don’t know that postcode. We only cover England for now.':'We don’t know that place. Try a nearby town, or the first half of the postcode.'):far?`${v.n} is too far from the roads we check. Try the last town before the main road.`:v.k==S[o]?'That’s the same place twice.':'';
+ err(bad,k);if(!bad){S[k]=v.k;if(S.from&&S.to)keep();show()}}
+for(const k of['from','to']){$(k).onfocus=e=>e.target.select();$(k).onchange=()=>place(k);$(k).onkeydown=e=>{if(e.key=='Enter'){place(k);if(k=='from'&&S.from&&!S.to)$('to').focus();else e.target.blur()}};
+ $(k).oninput=()=>{const v=$(k).value.trim().toLowerCase();$('places').innerHTML=v.length<2?'':starts(v).slice(0,8).map(p=>`<option value="${esc(p.n)}">`).join('')}}
+$('loc').onclick=()=>{const b=$('loc').lastElementChild,done=t=>{b.textContent='Start from where I am';err(t)};if(!navigator.geolocation)return done('Your browser can’t share your location. Type a town or postcode instead.');b.textContent='Finding you…';
+ navigator.geolocation.getCurrentPosition(g=>{const p={n:'Your location',k:'me',la:g.coords.latitude,lo:g.coords.longitude};E.join(p);if(p.far>45)return done('You don’t seem to be in England right now. Type the town you’re leaving from.');PL.set('me',p);S.from='me';err('','from');done('');show();if(!S.to)$('to').focus()},x=>done(x.code==1?'No problem. Type a town or postcode instead.':'We couldn’t find you. Type a town or postcode instead.'),{maximumAge:3e5,timeout:12e3})};
+$('time').onchange=e=>{S.time=+e.target.value;show()};$('swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];for(const k of['from','to'])$(k).value=S[k]?P(S[k]).n:'';wipe();show()};
 for(const i of['days','days2'])$(i).onclick=e=>{const b=e.target.closest('button');if(b){S.day=+b.dataset.d;show();list();$(i).querySelector('[aria-pressed=true]').focus()}};
 $('ans').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){S.time=+b.dataset.t;show();return}try{await navigator.clipboard.writeText(msg);b.textContent='Copied, ready to paste'}catch(_){b.textContent='Copying is blocked in this browser'}};
-$('try').onclick=e=>{const b=e.target.closest('button');if(b){[S.from,S.to]=b.dataset.p.split(',');$('err').textContent='';show();$('route').scrollIntoView()}};
+$('try').onclick=e=>{const b=e.target.closest('button');if(b){[S.from,S.to]=b.dataset.p.split('|');wipe();show();$('route').scrollIntoView()}};
 function page(v,push){if(!['route','nights','roads','about'].includes(v))v='route';document.body.dataset.v=v;for(const a of document.querySelectorAll('.bar a+a'))a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(push){try{history.pushState(null,'','#'+v)}catch(e){}scrollTo(0,0)}}
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();if(a.id=='home'){S.from=S.to='';$('err').textContent='';$('tip').hidden=true;show()}page(a.hash.slice(1),true)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();if(a.id=='home'){S.from=S.to='';$('from').value=$('to').value='';wipe();$('tip').hidden=true;show()}page(a.hash.slice(1),true)});
 addEventListener('popstate',()=>page(location.hash.slice(1)));
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){focusPin=E.closures[b.dataset.c];page('route',true)}};
 $('slips').onchange=()=>{list();show()};
-const mapRO=new ResizeObserver(()=>{if(!svg.clientWidth)return;cancelAnimationFrame(anim);show();cancelAnimationFrame(anim);if(focusPin){const c=focusPin;focusPin=null;view(box([onRoad(c)],1,1100));tip(c);document.querySelector('.mapbox').scrollIntoView({block:'nearest'})}else view(cur)});
+const mapRO=new ResizeObserver(()=>{if(!svg.clientWidth)return;cancelAnimationFrame(anim);show();cancelAnimationFrame(anim);if(focusPin){const c=focusPin;focusPin=null;view(box([c.xy],1,1100));tip(c);document.querySelector('.mapbox').scrollIntoView({block:'nearest'})}else view(cur)});
 page(location.hash.slice(1));show();list();week();mapRO.observe(svg);
 }
 </script>

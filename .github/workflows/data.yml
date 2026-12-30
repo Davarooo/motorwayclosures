@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [src/fetch.py, src/parse.py, .github/workflows/data.yml]
+    paths: [src/**, site/**, tests/**, data/**, .github/workflows/data.yml]
 
 permissions:
   contents: write
@@ -29,6 +29,8 @@ jobs:
         run: python src/fetch.py 14
       - name: Read the closures
         run: python src/parse.py
+      - name: Build the site and check the route finder (nothing is published)
+        run: python src/build.py && node tests/engine.test.js
       - name: Save on the data branch
         run: |
           cd out
