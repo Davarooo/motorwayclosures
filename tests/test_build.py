@@ -39,3 +39,10 @@ def test_no_placeholders_left():
 
 def test_meets_only_known_roads():
     assert not {m for r in pages.ROADS.values() for m in r["meets"] if m not in pages.ROADS and m not in ("A550", "A44", "A1089", "A666", "A174", "M26", "A15")}
+
+
+def test_pages_about_tonight_say_so_when_they_are_old():
+    for s in ("tonight", "roads", "m25"):
+        t = (ROOT / "dist" / s / "index.html").read_text(encoding="utf-8")
+        assert 'id="late" hidden' in t and re.search(r"p>'\d{4}-\d\d-\d\d'", t)
+    assert 'id="late"' not in (ROOT / "dist" / "about" / "index.html").read_text(encoding="utf-8")

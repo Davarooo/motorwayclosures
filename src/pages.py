@@ -11,6 +11,8 @@ SITE = "https://motorwayclosures.co.uk"
 MAIL = "calendars261@gmail.com"
 # Public by design: Cloudflare Web Analytics site token.
 BEACON = """<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3678d94da20149b3acee5ec2ab43ff2f"}'></script>"""
+# Shown by the browser only when the night on the page is over (nights end at 5am, British time).
+LATE = """<p id="late" hidden><b>This page is from %s.</b> We haven’t been able to update it since, so check the <a href="%s">official list</a> too.</p><script>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()-5*36e5);if(p>'%s')document.getElementById('late').hidden=false}</script>"""
 OFFICIAL = "https://nationalhighways.co.uk/roads-and-travel/live-travel-updates/road-closure-report/"
 e = html.escape
 ROADS = {r: {"runs": a, "meets": m.split()} for r, a, m in (l.split("|") for l in (ROOT / "data" / "roads.txt").read_text(encoding="utf-8").splitlines() if l)}
@@ -97,6 +99,7 @@ class Site:
         nav = "".join(f'<a href="{self.url(u)}"{" aria-current=page" if u == s else ""}>{t}</a>' for u, t in (("tonight", "Tonight"), ("roads", "Check a road"), ("about", "About")))
         canon = f"{SITE}/{s + '/' if s else ''}"
         crumbs = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate([("Motorway Closures", SITE + "/")] + ([("Roads", SITE + "/roads/")] if kind == "road" else []) + [(re.sub("<.*?>", "", title.split(" | ")[0]), canon)])]}, ensure_ascii=False)
+        late = LATE % (day(self.today), OFFICIAL, f"{self.today:%Y-%m-%d}") if kind == "road" or s in ("tonight", "roads") else ""
         made = f"Last updated {day(self.now)} at {clock(self.now)}."
         self.pages[s] = (index, f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -105,7 +108,7 @@ class Site:
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}/og.png">
 <script type="application/ld+json">{crumbs}</script>{"" if self.preview else BEACON}</head>
 <body><header class="bar"><a href="{self.url('')}"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#cc2229"/><path d="M6 10.5h14v5H6z" fill="#fff"/></svg>Motorway Closures</a>{nav}</header>
-<main class="wrap">{body}</main>
+<main class="wrap">{late}{body}</main>
 <footer><div class="wrap"><p>{made} Works get moved and cancelled, so trust the signs.</p>
 <p><a href="{self.url('')}">Check your journey</a> <a href="{self.url('tonight')}">Tonight</a> <a href="{self.url('roads')}">All roads</a> <a href="{self.url('about')}">About</a> <a href="{self.url('privacy')}">Privacy</a> <a href="{self.url('contact')}">Contact</a></p>
 <small>Powered by National Highways’ Transport Data Feeds. We’re independent and not linked to National Highways. Contains public sector information licensed under the Open Government Licence v3.0. Town names: GeoNames, CC BY 4.0. Map: Natural Earth.</small></div></footer></body></html>

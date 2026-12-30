@@ -1,12 +1,12 @@
 name: Publish
 
-# Switched off until the domain is bought: nothing is published unless the
-# repository variable LIVE is set to "yes" (Settings > Secrets and variables > Actions > Variables)
-# and Pages is set to "GitHub Actions" (Settings > Pages).
+# Nothing is published unless the repository variable LIVE is "yes"
+# (Settings > Secrets and variables > Actions > Variables).
+# GitHub delays or drops many scheduled runs, so we ask every hour to get several a day.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "41 * * * *"
   push:
     branches: [main]
     paths: [site/**, src/**, data/**]
@@ -47,3 +47,23 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # GitHub switches schedules off in public repositories after 60 days without commits.
+  keep-alive:
+    needs: deploy
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          age=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          echo "Last commit $age days ago"
+          if [ "$age" -ge 30 ]; then
+            date -u +%F > .github/still-running.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/still-running.txt
+            git commit -m "Still running"
+            git push
+          fi

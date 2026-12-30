@@ -30,12 +30,13 @@ Secreto `NH_API_KEY` en Settings > Secrets and variables > Actions. Nunca en el 
 - Origen y destino: pueblos, distritos postales, aeropuertos o la ubicación del celular, que no sale del dispositivo.
 - El enlace compartido lleva ?from=&to=&day=&time=. El botón de calendario baja un .ics.
 - Si los datos tienen más de 36 horas sale un aviso arriba.
+- Tonight, Roads y las páginas por carretera avisan si la noche que muestran ya pasó (`LATE` en `src/pages.py`).
 
 ## Cómo se encendió (hecho el 30 dic 2026)
 1. DNS: 4 A a GitHub Pages, `www` CNAME a `davarooo.github.io`.
 2. Settings > Pages: fuente "GitHub Actions", dominio propio y HTTPS forzado.
 3. Variable `LIVE` = `yes` en Settings > Secrets and variables > Actions > Variables.
-4. Correr `publish.yml`. Después publica solo cada 3 horas.
+4. Correr `publish.yml`. Después publica solo: se pide cada hora porque GitHub retrasa o salta muchos turnos programados. El trabajo `keep-alive` hace un commit si pasan 30 días sin cambios (GitHub apaga los turnos a los 60).
 5. Search Console: verificada y con /sitemap.xml. Falta Bing.
 
 ## Pendiente
