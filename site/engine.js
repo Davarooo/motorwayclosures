@@ -30,9 +30,10 @@
 
   // --- closures, each tied to the stretch of road it sits on
   const alias = { M60: ['M60', 'M62'], 'A3(M)': ['A3'], A1: ['A1', 'A1(M)'], 'A1(M)': ['A1(M)', 'A1'], A63: ['M62'], A180: ['M180'], A259: ['A259', 'A27'], A56: ['M66'], A500: ['A500', 'A50'], A19: ['A19'] };
-  const closures = Feed.rows.map(([r, d, k, t, near, la, lo, s, e, ends, to, off], id) => ({ id, r, d: d || 'b', k, t, near, la, lo, s, e, to, off, ends: [[ends[0], ends[1]], [ends[2], ends[3]]] }));
+  const closures = Feed.rows.map(([r, d, k, t, near, la, lo, s, e, ends, to, off, dv], id) => ({ id, r, d: d || 'b', k, t, near, la, lo, s, e, to, off, dv, ends: ends.length ? [[ends[0], ends[1]], [ends[2], ends[3]]] : [] }));
   for (const c of closures) {
     const own = edges.filter(e => (alias[c.r] || [c.r]).includes(e.road)); c.on = [];
+    if (c.la === null) { c.lost = true; continue; } // named in the report, but we do not know where it is
     for (const [la, lo] of [[c.la, c.lo], ...c.ends]) {
       let b = null; for (const e of own) { const q = project(e, XY(la, lo)); if (q.off < 9 && (!b || q.off < b.off)) b = { e, ...q }; }
       if (!b) continue;
@@ -100,6 +101,8 @@
     });
     return out.sort((a, b) => a.at - b.at);
   }
+  // Full closures on a road you use that we could not place on the map.
+  const unsure = steps => closures.filter(c => c.lost && c.k === 'C' && steps.some(s => s.e.road === c.r && sameWay(c, s.e, s.dir) && c.s < s.at + s.min && c.e > s.at));
   function check(from, to, t0) {
     join(from); join(to);
     const steps = route(from, to), main = describe(steps, t0), hits = hitsOn(steps), banned = [];
@@ -111,7 +114,7 @@
     }
     const a = from.node ? nodes[from.node].slice(1) : [from.la, from.lo], b = to.node ? nodes[to.node].slice(1) : [to.la, to.lo];
     const direct = dist(a[0], a[1], b[0], b[1]) * 1.3 / 52 * 60;
-    return { main, hits, alt, short: direct < main.min }; // short: quicker on local roads we do not check
+    return { main, hits, alt, unsure: unsure(steps), short: direct < main.min }; // short: quicker on local roads we do not check
   }
   const ord = r => (r[0] === 'M' ? 0 : 1e5) + parseInt(r.slice(1), 10) + (/\(M\)/.test(r) ? .5 : 0);
   root.Engine = { nodes, edges, closures, check, join, slice, XY, ord };

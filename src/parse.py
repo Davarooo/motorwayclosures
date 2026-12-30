@@ -12,6 +12,7 @@ import math
 import re
 import sys
 from collections import Counter
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -19,8 +20,9 @@ import fetch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TOWNS = json.loads((ROOT / "data" / "towns.json").read_text(encoding="utf-8"))
+SPOTS = {k: v for k, v in json.loads((ROOT / "data" / "spots.json").read_text(encoding="utf-8")).items() if "|" in k}
 SAY = {"Saint Neots": "St Neots", "Ellesmere Port Town": "Ellesmere Port", "Kingston upon Hull": "Hull", "Newark on Trent": "Newark",
-       "Great Gonerby": "Grantham", "Hethersett": "Norwich", "Tynemouth": "North Shields", "Borrowash": "Derby", "Chelmsley Wood": "Solihull"}
+       "Great Gonerby": "Grantham", "Hethersett": "Norwich", "Tynemouth": "North Shields", "Borrowash": "Derby", "Chelmsley Wood": "Solihull", "Ross on Wye": "Ross-on-Wye", "Bishops Stortford": "Bishop's Stortford"}
 ROAD = re.compile(r"\b([AB]\d{1,4}|M\d{1,3})\s?(\(M\)|M\b)?")
 DIRS = [("b", r"both directions|clockwise and anti-?clockwise|east and west ?bound|north and south ?bound"),
         ("a", r"anti-?\s?clockwise"), ("c", r"clockwise"), ("n", r"north\s?bound"), ("s", r"south\s?bound"),
@@ -35,18 +37,19 @@ def road_name(m):
 
 
 def direction(t):
-    for d, rx in DIRS:
-        if re.search(rx, t, re.I):
-            return d
-    return ""
+    """The first direction named: "M4 eastbound exit slip to M5 southbound" is about the M4 eastbound."""
+    found = [(m.start(), n, d) for n, (d, rx) in enumerate(DIRS) for m in [re.search(rx, t, re.I)] if m]
+    return min(found)[2] if found else ""
 
 
 def kind(t):
     slip = re.search(r"\bslips?\b", t, re.I)
-    if re.search(r"roundabout partial|partial (roundabout )?closure|(east|west) tunnel", t, re.I):  # the other tunnel stays open
+    if re.search(r"roundabout partial|partial (roundabout )?closure|(east|west) tunnel|over ?bridge|turn(ing)? point", t, re.I):  # one tunnel of two, or the road above
         return "R"
     if re.search(r"\blinks? road\b|\blink\b(?! road)", t, re.I) and not re.search(r"links road", t, re.I) and not slip:
         return "L"
+    if re.search(r"between (the )?(exit|entry) and (exit|entry)|\b(exit|entry) and (exit|entry) slips?( road)?s? car", t, re.I):
+        return "C"
     if slip and not re.search(r"between .*\bslip|carriageway and slip|carriageway closure (including|between)", t, re.I):
         return "S"
     if re.search(r"\bservices\b", t, re.I) and not re.search(r"carriageway", t, re.I):
@@ -79,6 +82,8 @@ def tidy(t, road):
     s = re.sub(r"\b(Entry|Exit|Slip|Slip Road|Between|And|Including)\b", lambda m: m.group(0).lower(), s)
     s = re.sub(r"^/ (A\d+) ", r"\1 junction, ", s)
     s = re.sub(r"\b(junction \w+)\. ", r"\1, ", s)
+    s = re.sub(r"(between (?:the )?(?:exit|entry) and (?:exit|entry))( slips?( roads?)?)?( carr\w+)?$", r"\1 slip roads", s, flags=re.I)
+    s = re.sub(r"\b(over ?bridge)\b", "bridge (the road above, not the main road)", s, flags=re.I)
     return (f"{WORD[d]}, {s}" if d and s else WORD[d] or s[:1].upper() + s[1:]) or "Carriageway"
 
 
@@ -124,7 +129,95 @@ def ends(pts):
     return [far, max(pts, key=lambda p: km(p, far))]
 
 
-def parse(pages):
+def number(j):
+    m = re.match(r"(\d+)([A-Z]?)", j)
+    return int(m.group(1)) + ((ord(m.group(2)) - 64) * .1 if m.group(2) else 0)
+
+
+def junctions(pages):
+    """Where each motorway junction is, learnt from every place the feed mentions."""
+    seen = {}
+    for page in pages:
+        for rec in fetch.records(page):
+            for _, _, desc, pts in lines(next(iter(rec.values()))["locationReference"]):
+                if re.search(r"exit|access|roundabout", desc):
+                    for m in re.finditer(r"\b([AM]\d+(?:\(M\))?) J(\d+[A-Z]?)\b", desc):
+                        seen.setdefault(m.group(1), {}).setdefault(m.group(2), []).append(pts[0])
+    out = {r: {j: [sum(p[k] for p in v) / len(v) for k in (0, 1)] for j, v in js.items()} for r, js in seen.items()}
+    for r, js in json.loads((ROOT / "data" / "junctions.json").read_text(encoding="utf-8")).items():
+        out[r] = {**js, **out.get(r, {})}
+    return out
+
+
+def at_junction(js, j):
+    if j in js:
+        return js[j]
+    n, known = number(j), sorted((number(k), v) for k, v in js.items())
+    lo, hi = [k for k in known if k[0] < n][-1:], [k for k in known if k[0] > n][:1]
+    if lo and hi and hi[0][0] - lo[0][0] <= 5:  # between two known neighbours
+        f = (n - lo[0][0]) / (hi[0][0] - lo[0][0])
+        return [lo[0][1][k] + f * (hi[0][1][k] - lo[0][1][k]) for k in (0, 1)]
+    return None
+
+
+NAMES = lambda t: {w for w in re.findall(r"[A-Z][a-z']+", t) if w not in ("Northbound", "Southbound", "Eastbound", "Westbound", "Clockwise", "Anticlockwise", "Both", "Junction", "Interchange", "Road", "Roundabout", "Services")}
+
+
+def locate(row, rows, js):
+    """Coordinates for a closure that only comes with words."""
+    road, t = row["r"], row["t"]
+    pts = [q for q in (at_junction(js.get(road, {}), j.upper()) for j in re.findall(r"\b(\d+[A-Z]?)\b", t.split(" to M")[0].split(" to A")[0]) if "junction" in t) if q]
+    if not pts:
+        mine = NAMES(t)
+        for o in rows:
+            both = mine & NAMES(o["t"])
+            if o["r"] == road and o.get("p") and both and (len(both) >= 2 or both == mine or both == NAMES(o["t"])):
+                return o["p"], o["ends"]
+        pts = [v for k, v in SPOTS.items() if k.split("|")[0] == road and k.split("|")[1].lower() in t.lower()]
+    if not pts:
+        pts = [[c[1], c[2]] for c in TOWNS if len(c[0]) > 4 and re.search(r"\b" + re.escape(c[0]) + r"\b", t)][:2]
+    if not pts:
+        return None, None
+    mid = [round(sum(p[k] for p in pts) / len(pts), 4) for k in (0, 1)]
+    return mid, [[round(v, 4) for v in p] for p in (pts[0], pts[-1])]
+
+
+def diversion(more):
+    m = re.search(r"diver\w*(.*)", more, re.I | re.S)
+    roads = list(dict.fromkeys(re.findall(r"\b[ABM]\d+(?:\(M\))?", m.group(1)))) if m else []
+    return roads[:7]
+
+
+def merge(rows, report, js):
+    """Add what only the official report has, and its signed diversions."""
+    key = lambda r: (r["r"], r["t"].lower(), r["s"][:10])
+    have, added, lost = {key(r): r for r in rows}, 0, []
+    for o in report["rows"]:
+        if SKIP.search(o["text"]):
+            continue
+        m = ROAD.search(o["text"])
+        road = road_name(m) if m else o["road"]
+        row = {"r": road, "d": direction(o["text"]), "k": kind(o["text"]), "t": tidy(o["text"], road), "near": "", "s": o["s"], "e": o["e"]}
+        old = have.get(key(row))
+        if old:
+            old.pop("off", None)   # both lists have it, so it is on
+        else:
+            row["p"], row["ends"] = locate(row, rows, js)
+            if row["p"]:
+                row["near"] = near(row["p"])
+            else:
+                lost.append(f"{road} {row['t']}")
+            rows.append(row)
+            have[key(row)] = old = row
+            added += 1
+        dv = [x for x in diversion(o["more"]) if x != road] and diversion(o["more"])
+        if dv and old["k"] == "C":
+            old["dv"] = dv
+    rows.sort(key=lambda c: (c["s"], c["r"], c["t"]))
+    return added, lost
+
+
+def parse(pages, now=None):
     out, bad, missed = {}, [], []
     total = skipped = 0
     for page in pages:
@@ -150,8 +243,8 @@ def parse(pages):
             r5 = lambda p: [round(p[0], 4), round(p[1], 4)]
             row = {"r": road, "d": direction(text), "k": kind(text), "t": tidy(text, road), "near": near(mid),
                    "s": tv["overallStartTime"][:16] + "Z", "e": tv["overallEndTime"][:16] + "Z", "p": r5(mid), "ends": [r5(p) for p in ends(pts)]}
-            if v["validity"]["validityStatus"] == "suspended":
-                row["off"] = 1   # on hold: shown with a note, never used to say a road is shut
+            if now and v["validity"]["validityStatus"] == "planned" and row["s"] < now:
+                row["off"] = 1   # should have begun but has not: left out unless the official report has it
             out[(row["r"], row["t"], row["s"], row["e"])] = row
     rows = sorted(out.values(), key=lambda c: (c["s"], c["r"], c["t"]))
     if total and len(bad) > total * .03:
@@ -162,7 +255,12 @@ def parse(pages):
 
 def main():
     pages = json.load(gzip.open(fetch.OUT / "raw.json.gz", "rt", encoding="utf-8"))
-    rows, bad, missed = parse(pages)
+    meta = json.loads((fetch.OUT / "meta.json").read_text(encoding="utf-8"))
+    late = (datetime.strptime(meta["fetched"], "%Y-%m-%dT%H:%M:%S") - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%MZ")
+    rows, bad, missed = parse(pages, late)
+    report = json.loads((fetch.OUT / "official.json").read_text(encoding="utf-8"))
+    added, lost = merge(rows, report, junctions(pages))
+    print("only in the official report:", added, "| could not place:", lost)
     (fetch.OUT / "closures.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(len(rows), "closures", dict(Counter(r["k"] for r in rows)), "roads", len({r["r"] for r in rows}), "unread", len(bad), bad[:5], "other-type closures", len(missed), missed[:8])
 
