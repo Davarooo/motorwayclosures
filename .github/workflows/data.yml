@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [src/fetch.py, .github/workflows/data.yml]
+    paths: [src/fetch.py, src/parse.py, .github/workflows/data.yml]
 
 permissions:
   contents: write
@@ -27,6 +27,8 @@ jobs:
         env:
           NH_API_KEY: ${{ secrets.NH_API_KEY }}
         run: python src/fetch.py 14
+      - name: Read the closures
+        run: python src/parse.py
       - name: Save on the data branch
         run: |
           cd out
