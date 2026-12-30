@@ -177,7 +177,7 @@ class Site:
         body = f'''<h1>Motorway closures tonight</h1><p class="lede">{lede}</p><p class="go"><a href="{self.url('')}">Will it affect my journey?</a></p>
 <h2>Tonight, {day(t)}</h2>{block(a)}<h2>Tomorrow night, {day(n)}</h2>{block(b)}
 <h2>Good to know</h2><p>Most closures start between 8pm and 10pm and finish by 6am. If you’re setting off before breakfast, look at the night before. The official list comes out on working days, so the weekend’s closures are fixed by Friday unless something changes.</p>
-<p>This page covers planned works, not accidents. National Highways has <a href="https://www.trafficengland.com/">live traffic</a> and its own <a href="{OFFICIAL}">closures list</a>.</p>'''
+<p>This page covers planned works, not accidents. National Highways has <a href="https://nationalhighways.co.uk/roads-and-travel/live-travel-updates/current-incidents-disruptions-and-delays/">current incidents</a> and its own <a href="{OFFICIAL}">closures list</a>.</p>'''
         self.page("tonight", "Motorway closures tonight | Motorway Closures", f"Every planned motorway and A-road closure in England tonight, {day(t)}, and tomorrow, with times and the way round.", body)
 
     def roads(self):
