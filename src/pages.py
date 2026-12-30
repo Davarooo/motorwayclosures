@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://motorwayclosures.co.uk"
 MAIL = "calendars261@gmail.com"
+# Public by design: Cloudflare Web Analytics site token.
+BEACON = """<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3678d94da20149b3acee5ec2ab43ff2f"}'></script>"""
 OFFICIAL = "https://nationalhighways.co.uk/roads-and-travel/live-travel-updates/road-closure-report/"
 e = html.escape
 ROADS = {r: {"runs": a, "meets": m.split()} for r, a, m in (l.split("|") for l in (ROOT / "data" / "roads.txt").read_text(encoding="utf-8").splitlines() if l)}
@@ -101,7 +103,7 @@ class Site:
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}">{'' if index else '<meta name="robots" content="noindex,follow">'}
 <link rel="icon" href="{self.asset('favicon.svg')}"><link rel="preload" href="{self.asset('text.woff2')}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{self.asset('pages.css')}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}/og.png">
-<script type="application/ld+json">{crumbs}</script></head>
+<script type="application/ld+json">{crumbs}</script>{"" if self.preview else BEACON}</head>
 <body><header class="bar"><a href="{self.url('')}"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#cc2229"/><path d="M6 10.5h14v5H6z" fill="#fff"/></svg>Motorway Closures</a>{nav}</header>
 <main class="wrap">{body}</main>
 <footer><div class="wrap"><p>{made} Works get moved and cancelled, so trust the signs.</p>
@@ -198,6 +200,7 @@ class Site:
 <h2>Your location</h2><p>Only if you tap “Start from where I am”, and only after your browser asks you. It’s used on your device to find the nearest main road. It isn’t sent to us or saved.</p>
 <h2>Shared links</h2><p>A link you copy contains the start, the destination, the day and the time. Anyone you send it to can see them. If you started from your location, the link leaves that out.</p>
 <h2>Hosting</h2><p>The site is hosted on GitHub Pages. Like any web server, GitHub receives your IP address when your browser asks for a page. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</p>
+<h2>Visitor counts</h2><p>We use Cloudflare Web Analytics to see how many people visit, which pages they open, the site they came from, and their country, browser and type of device. It doesn’t use cookies or follow you to other websites. Your browser contacts Cloudflare to send this, so Cloudflare receives your IP address. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p>
 <h2>Cookies and ads</h2><p>We don’t set cookies and there are no ads at the moment. If that changes, this page will change first and you’ll be asked before anything that needs your permission.</p>
 <h2>Questions</h2><p>Email <a href="mailto:{MAIL}">{MAIL}</a>.</p>''')
         self.page("contact", "Contact | Motorway Closures", "Report a mistake or ask a question.", f'''<h1>Contact</h1><p class="lede">Found a closure we’ve missed, or one that isn’t there?</p><p>Email <a href="mailto:{MAIL}">{MAIL}</a> with the road, the junctions and the night.</p>

@@ -75,7 +75,7 @@ def build(preview=False):
         f.write_text(text, encoding="utf-8")
     home = (DIST / "index.html").read_text(encoding="utf-8")
     head = "" if preview else f'''<link rel="canonical" href="{pages.SITE}/"><link rel="icon" href="/favicon.svg"><meta property="og:title" content="Is your route shut tonight?"><meta property="og:description" content="Check your journey against England’s planned motorway closures."><meta property="og:url" content="{pages.SITE}/"><meta property="og:image" content="{pages.SITE}/og.png">
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"Motorway Closures","url":"{pages.SITE}/"}}</script>'''
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"Motorway Closures","url":"{pages.SITE}/"}}</script>{pages.BEACON}'''
     home = re.sub(r"@(\w+)@", lambda m: site.url(m.group(1)), home.replace("<!--HEAD-->", head))
     (DIST / "index.html").write_text(home, encoding="utf-8")
     if not preview:

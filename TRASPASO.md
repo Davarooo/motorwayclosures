@@ -1,14 +1,16 @@
 # Traspaso: motorwayclosures
 
-Última actualización: 29 dic 2026.
+Última actualización: 30 dic 2026.
 
 ## Estado
-- Sin publicar. Pages apagado. Dominio previsto: motorwayclosures.co.uk (compra el 31 dic 2026).
+- En vivo desde el 30 dic 2026: https://motorwayclosures.co.uk (Porkbun, vence 30 dic 2027, renovación automática).
+- Search Console: propiedad de dominio verificada por TXT y sitemap enviado (84 páginas).
+- Estadísticas: Cloudflare Web Analytics (`BEACON` en `src/pages.py`); no sale en la vista previa.
 - `site/`: la página. Ya usa los cierres reales y las fechas del día.
 - `src/fetch.py`: descarga todas las páginas de la API de National Highways. Si falta una, falla y no guarda nada.
 - `src/parse.py`: convierte la lista en `closures.json` (carretera, sentido, tipo, texto claro, pueblo, horas en UTC, coordenadas). Primera lectura, 29 dic: 2.923 registros, 821 cierres distintos en 73 carreteras, ninguno sin leer.
 - `data/towns.json`: pueblos de Inglaterra con más de 5.000 habitantes (GeoNames, CC BY 4.0, hay que citarlo en la web).
-- `.github/workflows/data.yml`: corre las pruebas, descarga y guarda en la rama `data`. No publica la web.
+- `.github/workflows/data.yml`: corre las pruebas, descarga y guarda en la rama `data`. No publica la web (eso lo hace `publish.yml`).
 - `tools/build_geo.py`: rehace `site/geo.js` con Natural Earth.
 
 ## Clave
@@ -29,12 +31,12 @@ Secreto `NH_API_KEY` en Settings > Secrets and variables > Actions. Nunca en el 
 - El enlace compartido lleva ?from=&to=&day=&time=. El botón de calendario baja un .ics.
 - Si los datos tienen más de 36 horas sale un aviso arriba.
 
-## Encender la web (cuando esté comprado motorwayclosures.co.uk)
-1. DNS: 4 A y 4 AAAA a GitHub Pages, `www` CNAME a `davarooo.github.io`.
+## Cómo se encendió (hecho el 30 dic 2026)
+1. DNS: 4 A a GitHub Pages, `www` CNAME a `davarooo.github.io`.
 2. Settings > Pages: fuente "GitHub Actions", dominio propio y HTTPS forzado.
 3. Variable `LIVE` = `yes` en Settings > Secrets and variables > Actions > Variables.
 4. Correr `publish.yml`. Después publica solo cada 3 horas.
-5. Search Console y Bing: verificar y enviar /sitemap.xml.
+5. Search Console: verificada y con /sitemap.xml. Falta Bing.
 
 ## Pendiente
 1. Prueba con conductores británicos.
