@@ -1,0 +1,90 @@
+M1|London to Leeds, past Luton, Milton Keynes, Leicester, Nottingham and Sheffield|M25 A14 M6 M69 A50 A42 M18 M62
+M2|Strood to Faversham in Kent, past Rochester and Sittingbourne|A2 M20 M25
+M3|Sunbury to Southampton, past Basingstoke and Winchester|M25 A303 A34 M27
+M4|London to the Welsh border, past Heathrow, Reading, Swindon and Bristol|M25 A34 A419 M5 M32 M48
+M5|West Bromwich to Exeter, past Worcester, Gloucester and Bristol|M6 M42 M50 M4 A30 A38
+M6|Catthorpe to Carlisle, past Birmingham, Stoke, Warrington, Preston and Lancaster|M1 M42 M5 M54 M56 M62 M61 A66
+M11|London to Cambridge, past Harlow and Stansted|M25 A120 A14
+M18|Rotherham to Goole, past Doncaster|M1 A1(M) M180 M62
+M20|Swanley to Folkestone, past Maidstone and Ashford|M25 M26 A20 A259
+M23|Hooley to Pease Pottage, past Gatwick and Crawley|M25 A23
+M25|=the ring road round London, with the Dartford Crossing in the east|M1 M3 M4 M11 M20 M23 M40 A282
+M27|Cadnam to Portsmouth, past Southampton|M3 A27 A31
+M32|the M4 down into the middle of Bristol|M4 M5
+M40|London to Birmingham, past High Wycombe, Oxford, Banbury and Warwick|M25 A34 A43 A46 M42
+M42|Bromsgrove to Appleby Magna, round the south and east of Birmingham|M5 M40 M6 A45 A42
+M45|Dunchurch to the M1 near Rugby|M1 A45
+M48|=the old Severn Bridge between Aust and Chepstow|M4 M5
+M50|Tewkesbury to Ross-on-Wye|M5 A40 A49
+M53|=the motorway down the Wirral, from Wallasey to Chester|M56 A55
+M54|the M6 to Telford|M6 A5
+M56|Manchester to Chester, past Manchester Airport|M60 M6 A556 M53
+M57|=the motorway on the east side of Liverpool, from Huyton to Switch Island|M62 M58
+M58|Switch Island to the M6 near Wigan|M57 M6
+M60|=the ring road round Manchester|M62 M56 M61 M66 M67 M602
+M61|Manchester to the M6 near Preston|M60 M6 A666
+M62|Liverpool to near Hull, past Manchester, Huddersfield and Leeds|M6 M60 M1 A1(M) M18 M606 M621 A63
+M65|Preston to Colne, past Blackburn and Burnley|M6 M61 A56
+M66|Bury to the M60|M60 M62 A56
+M67|the M60 at Denton to Hyde and Mottram|M60 A628
+M69|Coventry to Leicester, past Hinckley|M6 M1 A46
+M180|the M18 to Scunthorpe and Brigg|M18 A180 A15
+M271|the M27 to Southampton docks|M27 A35
+M602|the M60 at Eccles into Salford|M60 M62
+M606|the M62 up to Bradford|M62 M621
+M621|=a loop through the south of Leeds|M62 M1
+A1|=the long road north, with the sections that aren’t motorway: Sandy, Peterborough, Grantham, Newark, and Newcastle to Berwick|A1(M) A14 A46 A19
+A1(M)|=the motorway parts of the A1: London to Stevenage, Peterborough, Doncaster to Darlington, and Durham to Gateshead|M25 A1 M18 M62 A66 A19
+A2|Dartford to Dover, past Canterbury|M2 M25 A282 A20
+A3|London to Portsmouth, past Guildford and Petersfield|M25 A3(M) A27
+A3(M)|Horndean to Havant|A3 A27
+A5|=several separate stretches near Milton Keynes, Tamworth and Shrewsbury|M54 M1 A49
+A11|Newmarket to Norwich, past Thetford|A14 A47
+A12|London to Lowestoft, past Chelmsford, Colchester and Ipswich|M25 A120 A14
+A13|London to Tilbury|M25 A1089
+A14|Catthorpe to Felixstowe, past Kettering, Huntingdon, Cambridge and Ipswich|M1 M6 A1 M11 A11 A12
+A19|Doncaster to north of Newcastle, past York, Middlesbrough and Sunderland|A1 A66 A174 A168
+A20|Folkestone to Dover|M20 A2
+A21|the M25 at Sevenoaks to Hastings|M25 A259
+A23|Gatwick to Brighton|M23 A27
+A27|Southampton to Pevensey, past Portsmouth, Chichester, Brighton and Lewes|M27 A3(M) A23 A259
+A30|the M5 at Exeter to Penzance, past Okehampton, Bodmin and Truro|M5 A38 A303
+A31|Cadnam to Bere Regis, past Ringwood and Ferndown|M27 A35
+A34|Winchester to Oxford and Bicester, past Newbury|M3 A303 M4 M40
+A35|Bere Regis to Honiton, past Dorchester and Bridport|A31 A30
+A36|Southampton to Bath, past Salisbury and Warminster|M27 A303 A46
+A38|=two separate roads: Exeter to Bodmin past Plymouth, and Birmingham to Derby and Mansfield|M5 A30 M6 A50 M1
+A40|=two separate stretches: the M25 end near Uxbridge, and Gloucester to Ross-on-Wye|M40 M50 A417
+A42|the M42 to the M1 near Loughborough|M42 M1
+A43|the M40 to Northampton, past Brackley and Towcester|M40 M1
+A45|=the road through Coventry, and from Northampton to Thrapston|M42 M45 M1 A14 A46
+A46|=several separate stretches: Bath, Evesham to Coventry, and Leicester to Lincoln|M4 M40 M69 M1 A1
+A47|Peterborough to Lowestoft, past King’s Lynn, Norwich and Great Yarmouth|A1 A11 A12
+A49|Shrewsbury to Ross-on-Wye, past Ludlow and Hereford|A5 A40
+A50|Stoke-on-Trent to the M1, past Uttoxeter and Derby|A500 A38 M1
+A52|Derby to Nottingham and on to Grantham|M1 A46 A1
+A55|=a short stretch south of Chester|M53 A550
+A56|the M66 to the M65, past Rossendale|M66 M65
+A63|the M62 to the port in Hull|M62
+A64|the A1(M) to Scarborough, past York and Malton|A1(M) A19
+A66|Scotch Corner to Penrith and Workington, and through Middlesbrough|A1(M) M6 A19
+A69|Newcastle to Carlisle, past Hexham|A1 M6
+A120|Stansted to Harwich, past Braintree and Colchester|M11 A12
+A160|the A180 to Immingham docks|A180
+A168|the A1(M) to Thirsk|A1(M) A19
+A180|the M180 to Grimsby|M180 A160
+A249|Maidstone to Sheerness|M20 M2
+A259|Pevensey to Folkestone, past Bexhill, Hastings and Rye|A27 A21 M20
+A282|=the Dartford Crossing: the two tunnels north and the bridge south|M25 A2 A13
+A303|the M3 to Honiton, past Andover, Stonehenge and Ilminster|M3 A34 A36 A30
+A414|the M1 to Hatfield, past St Albans|M1 A1(M)
+A417|Gloucester to Cirencester|M5 A419
+A419|Cirencester to Swindon|A417 M4
+A421|Milton Keynes and Bedford to the A1|M1 A1 A428
+A428|Cambridge to the A1 near St Neots|A14 A1 A421
+A446|=the road through Coleshill, between the M6 and Stonebridge|M6 M42 A45
+A453|the M1 to Nottingham|M1 A52
+A500|=the road through Stoke-on-Trent, joining the M6 at both ends|M6 A50
+A556|the M6 to the M56 near Knutsford|M6 M56
+A590|the M6 to Barrow-in-Furness, past Ulverston|M6
+A628|=the Woodhead Pass between Manchester and Barnsley|M67 M1

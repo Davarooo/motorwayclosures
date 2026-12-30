@@ -32,7 +32,7 @@ jobs:
       - name: Read the closures
         run: python src/parse.py
       - name: Build the site and check the route finder (nothing is published)
-        run: python src/build.py && node tests/engine.test.js
+        run: python -m pytest -q && python src/build.py && node tests/engine.test.js
       - name: Save on the data branch
         run: |
           cd out

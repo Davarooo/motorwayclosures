@@ -1,0 +1,49 @@
+name: Publish
+
+# Switched off until the domain is bought: nothing is published unless the
+# repository variable LIVE is set to "yes" (Settings > Secrets and variables > Actions > Variables)
+# and Pages is set to "GitHub Actions" (Settings > Pages).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+  push:
+    branches: [main]
+    paths: [site/**, src/**, data/**]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    if: vars.LIVE == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest && python -m pytest -q
+      - name: Download both lists (stops here if either is incomplete, and the last good site stays up)
+        env:
+          NH_API_KEY: ${{ secrets.NH_API_KEY }}
+        run: python src/fetch.py 14 && python src/official.py
+      - run: python src/parse.py && python src/build.py && node tests/engine.test.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

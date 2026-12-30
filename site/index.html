@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Motorway Closures</title>
+<title>Motorway closures: is your route shut tonight?</title>
+<meta name="description" content="Type where you’re driving and when. We’ll tell you if a motorway or A-road closure in England is in your way, when to leave to miss it and how to go round."><!--HEAD-->
 <meta name="claude:search" content="A journey checker for planned overnight motorway and A-road closures in England. Type a start and destination, pick a night and a leaving time, and it says in plain words whether a road is shut on the way, when to leave to miss it and what else is shut nearby, beside a real map of England with the route drawn on it. Also known as roadworks tonight, route planner.">
 <style>
 @font-face{font-family:Fig;src:url(text.woff2) format("woff2");font-weight:300 900;font-display:swap}
@@ -40,7 +41,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:
 .days [aria-pressed=true]{background:var(--ink);color:var(--bg)}.days i{display:block;width:9px;height:9px;border-radius:50%;margin:5px auto 0}.days i.x{background:var(--red)}
 #time{width:100%;height:50px;font-size:19px;font-weight:600;border:1px solid light-dark(#8d8b86,#75787a);border-radius:10px;background:var(--bg);padding:0 12px;margin:4px 0 18px}
 #key{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:16px;margin:-8px 0 14px}#key[hidden]{display:none}#key::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red)}
-#try{margin-bottom:18px}#try[hidden]{display:none}#try button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border-bottom:1px solid var(--rule);color:var(--link);font-weight:600;min-height:48px;padding:0}#try button:hover{text-decoration:underline;text-underline-offset:3px}#try button::after{content:"›";font-size:24px;line-height:1}
+#try{margin-bottom:18px}#try[hidden]{display:none}#try button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border-bottom:1px solid var(--rule);color:var(--link);font-weight:600;min-height:48px;padding:0}#try button:hover{text-decoration:underline;text-underline-offset:3px}#try i{margin-left:auto;margin-right:12px;font-style:normal;font-weight:500;color:var(--ok)}#try .no{color:light-dark(#b51a21,#ff9d9d);font-weight:700}#try button::after{content:"›";font-size:24px;line-height:1}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link);font-weight:600;margin-top:8px}details[hidden]{display:none}
 #ans{border-radius:10px;padding:18px 18px 8px;background:var(--badbg)}#ans.ok{background:var(--okbg)}#ans.early{background:light-dark(#fff3d6,#3f3212)}
 #ans h2{display:grid;grid-template-columns:30px minmax(0,1fr);gap:11px;align-items:start}#ans h2 svg{margin-top:0}#ans>p{margin-top:8px}
@@ -57,7 +58,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .cr{position:absolute;right:8px;left:12px;display:flex;justify-content:space-between;gap:12px;bottom:5px;font-size:13px;color:var(--soft)}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{padding:18px 16px 24px}.mapbox{position:relative;height:460px}.bar{padding:4px 16px;gap:0 18px}.bar a:first-child{width:100%;min-height:40px}.bar a+a{min-height:36px}}
 </style>
-<header class="bar"><a href="#route" id="home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#cc2229"/><path d="M6 10.5h14v5H6z" fill="#fff"/></svg>Motorway Closures</a><a href="#nights">All closures</a><a href="#roads">Check a road</a><a href="#about">About</a></header>
+<header class="bar"><a href="#route" id="home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#cc2229"/><path d="M6 10.5h14v5H6z" fill="#fff"/></svg>Motorway Closures</a><a href="@tonight@">Tonight</a><a href="@roads@">Check a road</a><a href="@about@">About</a></header>
 <p id="old" role="status" hidden></p>
 <main class="app" id="route" data-view="route">
 <div class="side">
@@ -87,15 +88,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 .page{padding-block:28px 48px;min-height:70vh;max-width:820px}.qa h2{font-size:20px;margin:24px 0 4px}.page .days{margin:12px 0}
 </style>
 <div class="wrap page" data-view="nights"><div class="hd"><h1 id="nT"></h1><label class="ck"><input type="checkbox" id="slips">Show slip roads too</label></div><div class="days" id="days2" role="group" aria-label="Night"></div><p style="color:var(--soft)">Tap one to see it on the map.</p><div id="list"></div></div>
-<div class="wrap page" data-view="roads"><h1><label for="rsel">Always on the same road?</label></h1><p>Pick it and we’ll show you what’s planned for the week.</p><select id="rsel"></select><div id="rd"></div></div>
-<div class="wrap page qa" data-view="about"><h1>About these closures</h1>
-<h2>Is this up to date?</h2><p>The list comes from National Highways, who plan the works. We put together their data feed and their seven-day report, because each one has closures the other leaves out. <span class="upd"></span></p>
-<h2>Which roads do you check?</h2><p>Motorways and the main A-roads in England that National Highways looks after. We don’t check council roads, most roads inside London, Wales or Scotland, and we don’t show live traffic or accidents. A few smaller A-roads are in “All closures” but not yet in the journey check.</p>
-<h2>What happens to my location?</h2><p>Nothing leaves your phone. If you tap “Start from where I am”, your browser asks you first, we find the nearest main road on your own device, and it’s forgotten when you close the page.</p>
-<h2>Can I rely on it?</h2><p>Roadworks get cancelled, moved and overrun. Our times are estimates. If a sign on the road says something different, trust the sign.</p>
-<h2>Where can I double-check?</h2><p>On the <a href="https://nationalhighways.co.uk/roads-and-travel/live-travel-updates/road-closure-report/">official closures list</a>. Have a look before you set off, never at the wheel.</p></div>
-<style>footer{background:var(--fill);padding:22px 0}footer small{font-size:15px;color:var(--soft)}</style>
-<footer><div class="wrap"><p><span class="upd"></span> Works get moved and cancelled, so trust the signs. <a href="#about">More about this</a></p><small>Powered by National Highways’ Transport Data Feeds. We’re independent and not linked to National Highways. Contains OS data © Crown copyright and database right 2026, Royal Mail data © Royal Mail copyright and database right 2026, and ONS data under the Open Government Licence v3.0. Town names: GeoNames, CC BY 4.0.</small></div></footer>
+<style>footer{background:var(--fill);padding:22px 0}footer p{margin:0 0 6px}footer p a{margin-right:14px;display:inline-block;padding:6px 0}footer small{font-size:15px;color:var(--soft)}</style>
+<footer><div class="wrap"><p><span class="upd"></span> Works get moved and cancelled, so trust the signs.</p><p><a href="#nights">All closures by day</a> <a href="@roads@">All roads</a> <a href="@about@">About</a> <a href="@privacy@">Privacy</a> <a href="@contact@">Contact</a></p><small>Powered by National Highways’ Transport Data Feeds. We’re independent and not linked to National Highways. Contains OS data © Crown copyright and database right 2026, Royal Mail data © Royal Mail copyright and database right 2026, and ONS data under the Open Government Licence v3.0. Town names: GeoNames, CC BY 4.0.</small></div></footer>
 
 <script src="geo.js"></script><script src="net.js"></script><script src="closures.js"></script><script src="places.js"></script><script src="engine.js"></script>
 <script>
@@ -126,9 +120,11 @@ const AKA={london:'central london',hull:'hull','kings lynn':"king's lynn",'newca
 const code=v=>{const t=v.toUpperCase().replace(/\s+/g,'');const m=t.match(/^([A-Z]{1,2}\d[A-Z\d]?)\d[A-Z]{2}$/)||t.match(/^([A-Z]{1,2}\d[A-Z\d]?)$/);return m&&m[1]};
 const starts=v=>[...('london'.startsWith(v)?[PL.get('central london')]:[]),...NAMES.filter(p=>p.k.startsWith(v))];
 const find=v=>{v=v.trim().toLowerCase().replace(/\s+/g,' ');v=AKA[v]||v;if(!v)return 0;const c=code(v);if(c)return PL.get(c.toLowerCase())||0;return PL.get(v)||(v.length>2&&starts(v)[0])||0};
-let S={from:'',to:'',day:today,time:0},rec=[],focusPin=null,road='M25',msg='',cur,main=null;
+let S={from:'',to:'',day:today,time:0},rec=[],focusPin=null,link='',msg='',cur,main=null;
 S.time=Math.floor(now/DAY)==today&&now%DAY>1200?Math.min(1680,Math.ceil(now%DAY/30)*30):1200;
 try{rec=(JSON.parse(localStorage.mcr3||'[]')).filter(p=>PL.has(p[0])&&PL.has(p[1]))}catch(e){}
+const iso=i=>new Date(base+i*864e5).toISOString().slice(0,10);
+{const q=new URLSearchParams(location.search),a=find((q.get('from')||'').slice(0,60)),b=find((q.get('to')||'').slice(0,60)),d=Math.round((Date.parse((q.get('day')||'')+'T00:00Z')-base)/864e5),t=(q.get('time')||'').match(/^(\d\d)([03]0)$/);if(a&&b&&a!=b){S.from=a.k;S.to=b.k;if(D.some(x=>x.i==d))S.day=d;if(t&&+t[1]*60+ +t[2]>=300&&+t[1]*60+ +t[2]<1740)S.time=+t[1]*60+ +t[2]}}
 const P=k=>PL.get(k),abs=(d,t)=>d*DAY+t,ck=(f,t,d,m)=>E.check(P(f),P(t),abs(d,m)),stop=(f,t,d,m)=>ck(f,t,d,m).hits.find(h=>h.block);
 
 // Map -----------------------------------------------------------------
@@ -174,7 +170,7 @@ function show(){
  let any=0;$('days').innerHTML=D.map(x=>{const b=ok&&stop(S.from,S.to,x.i,S.time);any+=!!b;return`<button type="button" data-d="${x.i}" aria-pressed="${x.i==S.day}">${x.short}<b>${x.num}</b><i${b?' class="x"':''}></i>${b?'<span class="vh">your route is shut</span>':''}</button>`}).join('');
  $('key').hidden=!any;$('key').textContent=`Your route is shut if you leave at ${clock(S.time)}`;
  const ex=[...rec,['leeds','central london'],['bristol','heathrow'],['manchester','birmingham']].filter((p,i,a)=>a.findIndex(q=>q.join()==p.join())==i).slice(0,3);
- $('try').hidden=ok;$('try').innerHTML=(rec.length?'Your last journeys, or an example':'Or try an example')+ex.map(p=>`<button type="button" data-p="${esc(p.join('|'))}">${esc(P(p[0]).n)} to ${esc(P(p[1]).n)}</button>`).join('');
+ $('try').hidden=ok;$('try').innerHTML=(rec.length?`Your last journeys, for ${d.wd} at ${clock(S.time)}`:'Or try an example')+ex.map((p,i)=>`<button type="button" data-p="${esc(p.join('|'))}"><span>${esc(P(p[0]).n)} to ${esc(P(p[1]).n)}</span>${i<rec.length?(b=>`<i class="${b?'no':''}">${b?b.c.r+' shut':S.day>F.full?'nothing so far':'fine'}</i>`)(stop(p[0],p[1],S.day,S.time)):''}</button>`).join('');
  $('loc').hidden=!!S.from;$('ans').hidden=$('det').hidden=!ok;
  if(!ok){map(null,null,null);const f1=last=='';last='none'+S.from+S.to;f1?view(cur):fly(cur);return}
  const f=P(S.from).n,t=P(S.to).n,F1=S.from=='me'?'where you are':f,r=ck(S.from,S.to,S.day,S.time),h=r.hits.find(x=>x.block),M=r.main,al=r.alt,near=al&&al.min-M.min<=25,nm=v=>v=='>'?t:N[v][0].replace(/^(M\d+) J(\w+)/,'$1 junction $2');
@@ -182,16 +178,18 @@ function show(){
  const go=i=>300+i*30,A=$('ans');A.className=h?'':'ok';
  const part=[...new Set(r.hits.filter(x=>!x.block&&x.c.k=='R'&&/tunnel/i.test(x.c.t)).map(()=>'One of the Dartford tunnels is shut then, so allow longer at the crossing.'))].join(''),short=r.short?`There’s a more direct way on smaller roads that we can’t check. `:'';
  if(h){const c=h.c,set=e>=0?e:l,to=c.k=='L'?` slip onto the ${c.to[0]}`:'';
-  A.innerHTML=`<h2><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true">${noentry(15,0)}</svg>${c.k=='L'?`The ${c.r} link to the ${c.to[0]} is shut`:`The ${c.r} is shut${c.near?' near '+esc(c.near):' on your way'}`}</h2><p>You’d get there around ${clock(r5(h.at))}. ${c.k=='L'?'It’s closed':`It’s closed ${esc(low(c.t).replace(',','').replace(/junctions (\w+) to (\w+)$/,'between junctions $1 and $2'))},`} from ${span(c)}.${r.hits.filter(x=>x.block).length>1?` There’s more shut further on, and we’ve counted that too.`:''}</p>`+
+  A.innerHTML=`<h2><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true">${noentry(15,0)}</svg>${c.k=='L'?`The ${c.r} link to the ${c.to[0]} is shut`:`The ${c.r} is shut${c.near?' near '+esc(c.near):' on your way'}`}</h2><p>You’d get there around ${clock(r5(h.at))}. ${c.k=='L'?'It’s closed':`It’s closed ${esc(low(c.t).replace(',','').replace(/^both/,'in both').replace(/junctions (\w+) to (\w+)$/,'between junctions $1 and $2').replace(/^(in both directions|\w+) (?!between|junction \w+ between)([^(]+?) to (.+)$/,'$1 between $2 and $3'))},`} from ${span(c)}.${r.hits.filter(x=>x.block).length>1?` There’s more shut further on, and we’ve counted that too.`:''}</p>`+
   (set>=0?`<div class="op"><span>${e>=0?`Leave by <b>${clock(go(e))}</b> and you’ll miss it.`:`Wait until <b>${clock(go(l))}</b> and it’ll be open again.`}</span><button type="button" data-t="${go(set)}">Use ${clock(go(set))}</button></div>`:'')+
   `<div class="op"><span>${short}${near?`Or go round on the ${via({legs:al.legs.filter(l=>!M.legs.some(m=>m.road==l.road))})||via(al)}. ${al.min-M.min<5?'It takes about the same time.':`Allow ${dur(al.min-M.min)} more.`}`:h.c.dv.length?`Have to go then? The signed diversion uses the ${h.c.dv.join(', ').replace(/, ([^,]*)$/,' and $1')}.`:'Have to go then? Follow the yellow diversion signs and allow extra time.'}</span></div>`;
   msg=`Heads up: the ${c.r} is shut${c.near?' near '+c.near:''} on ${d.long}, ${span(c)} (${low(c.t)}).${e>=0?` Leaving ${S.from=='me'?'':f+' '}by ${clock(go(e))} should get you to ${t} before it closes.`:''}`;
  }else{
   const early=S.day>F.full,un=r.unsure[0];if(early||un)A.className='early';
-  A.innerHTML=early||un?`<h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#8a5a00"/><path d="M15 7v9M15 20v3" stroke="#fff" stroke-width="3.4"/></svg>${un?`Check the ${un.r} first`:`Nothing so far for ${d.wd}`}</h2><p>${un?`It’s shut ${esc(low(un.t))}, ${span(un)}. We can’t tell if that’s on your part of the road.`:`The full list for ${d.wd} isn’t out yet, so look again from ${dn(S.day-6).wd}.`} The trip takes about ${dur(M.min)} on the ${via(M)}.</p>`:`<h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1f7a43"/><path d="M8 15.5l5 5 9.5-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Looks fine for ${d.wd}</h2><p>We can’t see any planned closures on the ${via(M)}. It takes about ${dur(M.min)}, so you’d be there around ${clock(r5(S.time+M.min))}. ${part}</p>${short?`<p>${short}</p>`:''}`;
+  A.innerHTML=early||un?`<h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#8a5a00"/><path d="M15 7v9M15 20v3" stroke="#fff" stroke-width="3.4"/></svg>${un?`Check the ${un.r} first`:`Nothing so far for ${d.wd}`}</h2><p>${un?`It’s shut ${esc(low(un.t))}, ${span(un)}. We can’t tell if that’s on your part of the road.`:`The full list for ${d.wd} isn’t out yet, so look again ${S.day-6>today?'from '+dn(S.day-6).wd:'tomorrow'}.`} The trip takes about ${dur(M.min)} on the ${via(M)}.</p>`:`<h2><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1f7a43"/><path d="M8 15.5l5 5 9.5-10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Looks fine for ${d.wd}</h2><p>We can’t see any planned closures on the ${via(M)}. It takes about ${dur(M.min)}, so you’d be there around ${clock(r5(S.time+M.min))}. ${part}</p>${short?`<p>${short}</p>`:''}`;
   msg=`${S.from=='me'?'To':f+' to'} ${t} on ${d.long}, leaving ${clock(S.time)}: no planned closures found ${early?'so far, but the full list isn’t out yet':`on the ${via(M)}`}.`;
  }
- A.insertAdjacentHTML('beforeend',`<div class="op"><button type="button" class="q" id="copy">Copy a message to send someone</button></div>`);
+ A.insertAdjacentHTML('beforeend',`<div class="op"><button type="button" class="q" id="copy">Copy a message to send someone</button></div>${h&&e>=0?`<div class="op"><button type="button" class="q" id="ics" data-m="${go(e)}">Put ${clock(go(e))} in my calendar</button></div>`:''}`);
+ link=S.from=='me'?'':`?from=${encodeURIComponent(S.from)}&to=${encodeURIComponent(S.to)}&day=${iso(S.day)}&time=${String(S.time/60|0).padStart(2,'0')}${String(S.time%60).padStart(2,'0')}`.replace(/%20/g,'+');
+ try{history.replaceState(null,'',link||location.pathname)}catch(_){}
  $('steps').innerHTML=M.legs.map(q=>{const x=r.hits.filter(k=>q.es.includes(k.s)&&!k.block);return`<li>${sh(q.road)}<span>${q.dir[0].toUpperCase()+q.dir.slice(1)} to ${esc(nm(q.to))}${x.length?`<small>Also shut: ${x.map(k=>esc(low(k.c.t))).join('; ')}</small>`:''}</span><span>${Math.max(1,Math.round(q.km*.6214))} miles</span></li>`}).join('');
  map(M,h&&near?al:null,h&&h.c);const key=S.from+S.to+(h&&near);if(key!=last){last=key;$('tip').hidden=true;fly(cur)}else view(V);
 }
@@ -202,11 +200,7 @@ function list(){
  $('nT').textContent=`Shut on ${dn(S.day).long}, overnight`;
  $('list').innerHTML=c.map(x=>`<button type="button" data-c="${x.id}">${sh(x.r)}<span><b>${esc(x.near||x.t)}</b><small>${x.near?esc(x.t):''}${x.k=='R'&&!/tunnel/i.test(x.t)?' (part of it)':''}</small></span><span>${span(x)}</span></button>`).join('')||'<p>Nothing planned.</p>';
 }
-function week(){
- const c=uniq(E.closures.filter(c=>c.r==road));
- $('rd').innerHTML=D.map(d=>{const q=c.filter(x=>onNight(x,d.i)).sort((a,b)=>rank[a.k]-rank[b.k]||a.s-b.s);return`<div><b>${d.long}</b>${q.length?q.map(x=>`<br>${x.near?esc(x.near)+': ':''}${esc(x.near?low(x.t):x.t)}<small>${span(x)}</small>`).join(''):'<small>Nothing planned</small>'}</div>`}).join('');
-}
-const rs=[...new Set(E.closures.map(c=>c.r))].sort((a,b)=>E.ord(a)-E.ord(b));$('rsel').innerHTML=rs.map(r=>`<option>${r}</option>`).join('');$('rsel').value=road;$('rsel').onchange=e=>{road=e.target.value;week()};
+
 const keep=()=>{if(S.from=='me'||S.to=='me')return;rec=[[S.from,S.to],...rec.filter(p=>p.join()!=S.from+','+S.to)].slice(0,3);try{localStorage.mcr3=JSON.stringify(rec)}catch(e){}};
 const bad_={};function err(t,k='x'){bad_[k]=t;$('err').textContent=bad_.x||bad_.from||bad_.to||'';if(k!='x')$(k).setAttribute('aria-invalid',!!t)}
 const wipe=()=>{for(const k of['x','from','to'])err('',k)};
@@ -219,15 +213,18 @@ $('loc').onclick=()=>{const b=$('loc').lastElementChild,done=t=>{b.textContent='
  navigator.geolocation.getCurrentPosition(g=>{const p={n:'Your location',k:'me',la:g.coords.latitude,lo:g.coords.longitude};E.join(p);if(p.far>45)return done('You don’t seem to be in England right now. Type the town you’re leaving from.');PL.set('me',p);S.from='me';err('','from');done('');show();if(!S.to)$('to').focus()},x=>done(x.code==1?'No problem. Type a town or postcode instead.':'We couldn’t find you. Type a town or postcode instead.'),{maximumAge:3e5,timeout:12e3})};
 $('time').onchange=e=>{S.time=+e.target.value;show()};$('swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];for(const k of['from','to'])$(k).value=S[k]?P(S[k]).n:'';wipe();show()};
 for(const i of['days','days2'])$(i).onclick=e=>{const b=e.target.closest('button');if(b){S.day=+b.dataset.d;show();list();$(i).querySelector('[aria-pressed=true]').focus()}};
-$('ans').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){S.time=+b.dataset.t;show();return}try{await navigator.clipboard.writeText(msg);b.textContent='Copied, ready to paste'}catch(_){b.textContent='Copying is blocked in this browser'}};
+function ics(m){const t=new Date(base+(S.day*DAY+m)*6e4),f=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15),n=P(S.to).n;
+ const b=new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Motorway Closures//EN','BEGIN:VTIMEZONE','TZID:Europe/London','BEGIN:STANDARD','DTSTART:19701025T020000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','TZOFFSETFROM:+0100','TZOFFSETTO:+0000','END:STANDARD','BEGIN:DAYLIGHT','DTSTART:19700329T010000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','TZOFFSETFROM:+0000','TZOFFSETTO:+0100','END:DAYLIGHT','END:VTIMEZONE','BEGIN:VEVENT','UID:'+f(t)+S.to.replace(/\W/g,'')+'@motorwayclosures','DTSTAMP:'+f(new Date())+'Z','DTSTART;TZID=Europe/London:'+f(t),'DURATION:PT15M','SUMMARY:Leave for '+n.replace(/[,;]/g,' '),'DESCRIPTION:'+msg.replace(/[,;]/g,m=>'\\'+m),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time to leave soon','TRIGGER:-PT30M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='leave-for-'+S.to.replace(/\W+/g,'-')+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+$('ans').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){S.time=+b.dataset.t;show();return}if(b.id=='ics'){ics(+b.dataset.m);return}try{await navigator.clipboard.writeText(msg+(link&&/^https?:/.test(location.protocol)&&!/claude/.test(location.host)?' '+location.origin+location.pathname+link:''));b.textContent='Copied, ready to paste'}catch(_){b.textContent='Copying is blocked in this browser'}};
 $('try').onclick=e=>{const b=e.target.closest('button');if(b){[S.from,S.to]=b.dataset.p.split('|');wipe();show();$('route').scrollIntoView()}};
-function page(v,push){if(!['route','nights','roads','about'].includes(v))v='route';document.body.dataset.v=v;for(const a of document.querySelectorAll('.bar a+a'))a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(push){try{history.pushState(null,'','#'+v)}catch(e){}scrollTo(0,0)}}
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();if(a.id=='home'){S.from=S.to='';$('from').value=$('to').value='';wipe();$('tip').hidden=true;show()}page(a.hash.slice(1),true)});
+function page(v,push){if(!['route','nights'].includes(v))v='route';document.body.dataset.v=v;for(const a of document.querySelectorAll('footer p a'))a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(push){try{history.pushState(null,'',v=='route'?location.pathname+link:'#'+v)}catch(e){}scrollTo(0,0)}}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();if(a.id=='home'){link='';try{history.replaceState(null,'',location.pathname)}catch(_){}S.from=S.to='';$('from').value=$('to').value='';wipe();$('tip').hidden=true;show()}page(a.hash.slice(1),true)});
 addEventListener('popstate',()=>page(location.hash.slice(1)));
 $('list').onclick=e=>{const b=e.target.closest('button');if(b){const c=E.closures[b.dataset.c];if(c.lost)return;focusPin=c;page('route',true)}};
 $('slips').onchange=()=>{list();show()};
 const mapRO=new ResizeObserver(()=>{if(!svg.clientWidth)return;cancelAnimationFrame(anim);show();cancelAnimationFrame(anim);if(focusPin){const c=focusPin;focusPin=null;view(box([c.xy],1,1100));tip(c);document.querySelector('.mapbox').scrollIntoView({block:'nearest'})}else view(cur)});
-page(location.hash.slice(1));show();list();week();mapRO.observe(svg);
+page(location.hash.slice(1));show();list();mapRO.observe(svg);
 }
 </script>
 </body></html>

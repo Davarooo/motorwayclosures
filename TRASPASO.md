@@ -14,13 +14,29 @@
 ## Clave
 Secreto `NH_API_KEY` en Settings > Secrets and variables > Actions. Nunca en el código, el chat ni los registros.
 
+## Dos fuentes, y por qué
+- La API de National Highways omite muchos cierres: el 29 dic faltaban 30 de los 54 cierres completos del reporte oficial de 7 días. Por eso `src/official.py` lee también ese reporte (hoja de cálculo pública, licencia OGL v3) y `parse.merge` une las dos.
+- El reporte trae los desvíos señalizados, pero no coordenadas: se ubican por cruces (`data/junctions.json`), por nombres (`data/spots.json`) o por pueblos. Si algo no se puede ubicar, la web avisa en vez de callarlo.
+- Para noches que el reporte aún no cubre, la respuesta es "Nothing so far", nunca "Looks fine".
+- Un cierre que ya debía haber empezado y sigue "planned" se oculta, salvo que esté en el reporte.
+- Cierres no planeados (accidentes): la API los da con 15 minutos de validez. No sirven para una web que se actualiza cada 3 horas.
+
 ## Cómo funciona la página
-- `src/build.py` arma `dist/` con `closures.js` (horas de Reino Unido). `site/engine.js` une cada cierre a su vía y calcula la ruta en el navegador.
-- Origen y destino: 1.500 pueblos, 2.200 distritos postales, 9 aeropuertos o la ubicación del celular, que no sale del dispositivo (`site/places.js`, se rehace con `tools/build_places.py`).
+- `src/build.py` arma `dist/`: la herramienta (`site/`), una página por carretera (`src/pages.py`, textos en `data/roads.txt`), /tonight/, /roads/, /about/, /privacy/, /contact/, sitemap y robots.
+- `python src/build.py --preview` hace la versión con enlaces relativos para la vista previa privada.
+- `site/net.js`: red de vías. Si cambia, rehacer `site/geo.js` con `tools/build_geo.py`.
+- Origen y destino: pueblos, distritos postales, aeropuertos o la ubicación del celular, que no sale del dispositivo.
+- El enlace compartido lleva ?from=&to=&day=&time=. El botón de calendario baja un .ics.
 - Si los datos tienen más de 36 horas sale un aviso arriba.
 
+## Encender la web (cuando esté comprado motorwayclosures.co.uk)
+1. DNS: 4 A y 4 AAAA a GitHub Pages, `www` CNAME a `davarooo.github.io`.
+2. Settings > Pages: fuente "GitHub Actions", dominio propio y HTTPS forzado.
+3. Variable `LIVE` = `yes` en Settings > Secrets and variables > Actions > Variables.
+4. Correr `publish.yml`. Después publica solo cada 3 horas.
+5. Search Console y Bing: verificar y enviar /sitemap.xml.
+
 ## Pendiente
-1. Vías con cierres que la ruta todavía no recorre: A500, M48, A56, A259, B4065, A43, A19 norte, A55, A446, A414, A52, M606, A556, M67. Faltan también la A1 al norte de Newcastle y la A64 a Scarborough.
-2. Una página por carretera, más "tonight".
-3. Publicación cada 3 horas, dominio, sitemap, Search Console, IndexNow.
-4. Privacidad, contacto, aviso de cookies y AdSense.
+1. Prueba con conductores británicos.
+2. Tramos fuera de la ruta: M48, A446, A414, B4065.
+3. Después de unas semanas con visitas: AdSense, aviso de cookies y ampliar privacidad.

@@ -68,6 +68,7 @@ def tidy(t, road):
     s = re.sub(r"^\s*" + re.escape(road).replace(r"\(M\)", r"\s?\(?M\)?") + r"\b\)?[.,]?", "", s, count=1, flags=re.I)
     for _, rx in (DIRS if k != "L" else DIRS[:1]):
         s = re.sub(rx + r"[.,]?", " ", s, count=1, flags=re.I)
+    s = re.sub(r"\bclosing\b|\bwith TVRS.*$", " ", s)
     s = re.sub(r"\(\w+( and \w+)?\)\s*$|no access over.*$|24/7|for structure works", " ", s, flags=re.I)
     s = re.sub(r"[-,\s]*\b(dedicated )?(partial )?(carriageway( and slip road)?|slip road)?\s*(closures?|closed)\b\.?", " " if k in "CR" else r" \3", s, flags=re.I)
     s = re.sub(J, lambda m: "junction " + m.group(1).upper(), s, flags=re.I)
