@@ -45,7 +45,7 @@ jobs:
           STATE: ${{ steps.site.outputs.state }}
           MADE: ${{ steps.site.outputs.made }}
         run: |
-          open=$(gh issue list --state open --author "app/github-actions" --json number,title --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
+          open=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D" --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
           if [ "$STATE" = alarm ] && [ -z "$open" ]; then
             gh issue create --title "$TITLE" --assignee "$OWNER" --body "@$OWNER motorwayclosures.co.uk was last updated at $MADE ($HOURS hours ago; 999 means it could not be read). A new publish has been requested. See https://github.com/$GH_REPO/actions/workflows/publish.yml. This closes by itself when the site is fresh again."
           elif [ "$STATE" = ok ] && [ -n "$open" ]; then
