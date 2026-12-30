@@ -39,6 +39,12 @@ Secreto `NH_API_KEY` en Settings > Secrets and variables > Actions. Nunca en el 
 4. Correr `publish.yml`. Después publica solo: se pide cada hora porque GitHub retrasa o salta muchos turnos programados. El trabajo `keep-alive` hace un commit si pasan 30 días sin cambios (GitHub apaga los turnos a los 60).
 5. Search Console: verificada y con /sitemap.xml. Falta Bing.
 
+## Vigilancia
+- `watch.yml` (cada hora, minuto 11) lee `closures.js` de la web en vivo con `tools/watch.py`. Más de 2 horas: pide otra publicación. Más de 6 horas: abre un aviso (issue) asignado al dueño, que GitHub manda por correo, y lo cierra solo cuando la web vuelve a estar al día.
+- Para probarlo: Actions > Watch > Run workflow, con `alarm_hours` = 0.
+- Límite: usa los mismos turnos de GitHub que `publish.yml`. Si GitHub no lanza ninguno de los dos, este aviso tampoco sale.
+- Clave de National Highways: su web no indica caducidad; la cuenta se desactiva tras 12 meses sin uso (preguntas frecuentes del portal, 30 dic 2026).
+
 ## Pendiente
 1. Prueba con conductores británicos.
 2. Tramos fuera de la ruta: M48, A446, A414, B4065.
