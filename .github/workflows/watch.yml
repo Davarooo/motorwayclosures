@@ -1,0 +1,56 @@
+name: Watch
+
+# Looks at the live site every hour, at a different minute from "Publish".
+# Over 2 hours old: asks for a publish. Over 6 hours old: opens an issue assigned to
+# the owner (GitHub emails it) and closes it once the site is fresh again.
+# To test the alert: Run workflow with alarm_hours = 0.
+on:
+  workflow_dispatch:
+    inputs:
+      alarm_hours:
+        description: Hours without an update before the alert
+        default: "6"
+  schedule:
+    - cron: "11 * * * *"
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: watch
+
+jobs:
+  watch:
+    if: vars.LIVE == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      ALARM_HOURS: ${{ inputs.alarm_hours }}
+      TITLE: The site has stopped updating
+    steps:
+      - uses: actions/checkout@v4
+      - id: site
+        run: |
+          python3 tools/watch.py > site.txt
+          cat site.txt
+          grep -v '^#' site.txt >> "$GITHUB_OUTPUT"
+      - name: Tell the owner, or close the alert once it is fresh
+        env:
+          HOURS: ${{ steps.site.outputs.hours }}
+          STATE: ${{ steps.site.outputs.state }}
+          MADE: ${{ steps.site.outputs.made }}
+        run: |
+          open=$(gh issue list --state open --author "app/github-actions" --json number,title --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
+          if [ "$STATE" = alarm ] && [ -z "$open" ]; then
+            gh issue create --title "$TITLE" --assignee "$OWNER" --body "@$OWNER motorwayclosures.co.uk was last updated at $MADE ($HOURS hours ago; 999 means it could not be read). A new publish has been requested. See https://github.com/$GH_REPO/actions/workflows/publish.yml. This closes by itself when the site is fresh again."
+          elif [ "$STATE" = ok ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "Fixed: updated at $MADE."
+          fi
+      - name: Ask for a new publish
+        if: steps.site.outputs.state != 'ok'
+        run: gh workflow run publish.yml --ref main

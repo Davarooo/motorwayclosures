@@ -169,6 +169,9 @@ class Site:
         big = [c for c in a if c["k"] in "CL"]
         mw = sorted({c["r"] for c in big if c["r"][0] == "M" or "(M)" in c["r"]}, key=ORDER)
         lede = f"<b>{len(big)} stretch{'es' if len(big) != 1 else ''} of England’s motorways and main A-roads {'are' if len(big) != 1 else 'is'} shut tonight, {day(t)}.</b> " + (f"On the motorways, that’s the {and_(mw)}." if mw else "None of them is a motorway.")
+        part = sum(c["k"] == "R" for c in a)  # listed below, but not a full closure of the road itself
+        if part:
+            lede += f" The list also has {part} {'spots' if part != 1 else 'spot'}, such as a roundabout, a bridge or one side of a tunnel, where the main road isn’t fully shut."
 
         def block(cs):
             M = [c for c in cs if c["k"] != "S" and (c["r"][0] == "M" or "(M)" in c["r"])]
