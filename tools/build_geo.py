@@ -1,3 +1,7 @@
+"""Rebuild site/geo.js. Run it from a folder holding the Natural Earth 10m files
+(roads, land, urban_areas, admin_0_map_subunits). Needed when site/net.js changes."""
+from pathlib import Path
+SITE=Path(__file__).resolve().parent.parent/"site"
 import json,math,subprocess,heapq
 from collections import defaultdict
 W,S,E_,N=-6.6,49.75,2.3,56.0
@@ -25,7 +29,7 @@ for t,l in R:
             if prev is not None and prev!=q:
                 w=km(pos[prev],pos[q])*(1 if t=='Major Highway' else 1.08);adj[prev][q]=min(w,adj[prev].get(q,9e9));adj[q][prev]=adj[prev][q]
             prev=q
-D=json.loads(subprocess.check_output(['node','-e',"require('/home/claude/closures/engine.js');const E=globalThis.Engine;console.log(JSON.stringify({n:E.nodes,e:E.edges.map(e=>[e.a,e.b,e.road])}))"]))
+D=json.loads(subprocess.check_output(['node','-e',f"require('{SITE}/net.js');const E=globalThis.Net;console.log(JSON.stringify({{n:E.nodes,e:E.edges.map(e=>[e.a,e.b,e.road])}}))"]))
 K=list(pos)
 def near(p,r):
     c=sorted((km(p,pos[k]),k) for k in K if abs(pos[k][1]-p[1])<.12 and abs(pos[k][0]-p[0])<.2)
@@ -99,12 +103,11 @@ land=geo('ne_10m_land.json',tol=.004,mina=.0008);urb=geo('ne_10m_urban_areas.jso
 sub=''
 for f in json.load(open('ne_10m_admin_0_map_subunits.json'))['features']:
     if f['properties'].get('SUBUNIT') in('Wales','Scotland'):
-        sub+=geo.__wrapped__ if 0 else ''
         for poly in polys(f['geometry']):
             g=Polygon(poly[0]).buffer(0).intersection(bx).simplify(.004)
             for h in getattr(g,'geoms',[g]):
                 if h.geom_type=='Polygon' and h.area>.001:sub+=d(list(h.exterior.coords),True)
 roads=''.join(d(simp(l,.005)) for t,l in R)
-open('/home/claude/closures/geo.js','w').write('// Coast, towns and roads: Natural Earth (public domain). Units: x=(lon+6.6)*600, y=(56-lat)*1000.\nwindow.Geo='+json.dumps(dict(land=land,urban=urb,other=sub,roads=roads,edges=edges,at={n:X(p) for n,p in snap.items()}),separators=(',',':'))+';\n')
+open(SITE/'geo.js','w').write('// Coast, towns and roads: Natural Earth (public domain). Units: x=(lon+6.6)*600, y=(56-lat)*1000.\nwindow.Geo='+json.dumps(dict(land=land,urban=urb,other=sub,roads=roads,edges=edges,at={n:X(p) for n,p in snap.items()}),separators=(',',':'))+';\n')
 print('miss',len(miss),miss);print({k:len(v) for k,v in dict(land=land,urb=urb,sub=sub,roads=roads).items()},sum(map(len,edges)))
 open('t.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="700 700 4700 5500" width="1000" height="1170"><rect x="-3000" y="-3000" width="20000" height="20000" fill="#cfe1e8"/><path d="{land}" fill="#f4f1ea"/><path d="{sub}" fill="#e9e6de"/><path d="{urb}" fill="#ddd8cf"/><path d="{roads}" fill="none" stroke="#fff" stroke-width="14"/><path d="{"".join(edges)}" fill="none" stroke="#6a93bd" stroke-width="9"/></svg>')

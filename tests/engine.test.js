@@ -1,7 +1,7 @@
 // node tests/engine.test.js   (after python src/build.py)
 const assert = require('assert'), path = require('path'), D = path.join(__dirname, '..', 'dist');
 globalThis.window = globalThis;
-for (const f of ['geo', 'closures', 'engine', 'places']) require(path.join(D, f + '.js'));
+for (const f of ['geo', 'net', 'closures', 'engine', 'places']) require(path.join(D, f + '.js'));
 const E = Engine, node = k => ({ node: k }), at = (la, lo) => ({ la, lo });
 module.exports = { E, node, at };
 for (const e of E.edges) { // each drawn road starts and ends where the graph says
