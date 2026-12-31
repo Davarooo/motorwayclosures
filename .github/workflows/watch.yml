@@ -1,6 +1,8 @@
 name: Watch
 
-# Looks at the live site every hour, at a different minute from "Publish".
+# Looks at the live site. GitHub drops most scheduled runs (30-31 Dec: about 1 in 9),
+# so this asks six times an hour; each run takes seconds and does nothing if the site is fresh.
+# An outside timer can start it too (workflow_dispatch), see TRASPASO.md.
 # Over 2 hours old: asks for a publish. Over 6 hours old: opens an issue assigned to
 # the owner (GitHub emails it) and closes it once the site is fresh again.
 # To test the alert: Run workflow with alarm_hours = 0.
@@ -11,7 +13,7 @@ on:
         description: Hours without an update before the alert
         default: "6"
   schedule:
-    - cron: "11 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
 
 permissions:
   contents: read
